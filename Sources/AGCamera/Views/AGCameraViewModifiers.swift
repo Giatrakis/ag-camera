@@ -8,6 +8,17 @@ extension AGCameraView {
         return view
     }
 
+    /// Default policy for every fallible setting; individual overrides take precedence.
+    public func fallback(_ policy: AGCameraFallback) -> Self {
+        overriding(\.fallback, with: policy)
+    }
+
+    private func setting<Value>(_ keyPath: WritableKeyPath<AGCameraConfiguration, Value>, value: Value, setting: AGCameraSetting, fallback: AGCameraFallback?) -> Self {
+        var view = overriding(keyPath, with: value)
+        view.configurationOverrides.append { $0.fallbackOverrides[setting] = fallback }
+        return view
+    }
+
     public func onPhotoCapture(_ action: @escaping (UIImage) -> Void) -> Self {
         var view = self
         view.photoCaptureAction = action
@@ -88,14 +99,15 @@ extension AGCameraView {
         overriding(\.showDefaultControls, with: show)
     }
 
-    public func enableTapToFocus(_ enabled: Bool) -> Self {
-        if !enabled { return tapToFocusBehavior(.none) }
+    public func enableTapToFocus(_ enabled: Bool, fallback: AGCameraFallback? = nil) -> Self {
+        if !enabled { return tapToFocusBehavior(.none, fallback: fallback) }
         let behavior = configuration.tapToFocusBehavior
-        return tapToFocusBehavior(behavior == .none ? .focusAndExposure : behavior)
+        return tapToFocusBehavior(behavior == .none ? .focusAndExposure : behavior, fallback: fallback)
     }
 
-    public func tapToFocusBehavior(_ behavior: AGTapToFocusBehavior) -> Self {
-        overriding(\.tapToFocusBehavior, with: behavior)
+    public func tapToFocusBehavior(_ behavior: AGTapToFocusBehavior, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.tapToFocusBehavior, value: behavior, setting: .focusPoint, fallback: fallback)
+            .setting(\.tapToFocusBehavior, value: behavior, setting: .exposurePoint, fallback: fallback)
     }
 
     public func grid(_ grid: AGCameraGrid) -> Self {
@@ -106,68 +118,74 @@ extension AGCameraView {
         overriding(\.videoGravity, with: gravity)
     }
 
-    public func defaultCameraPosition(_ position: AVCaptureDevice.Position) -> Self {
-        overriding(\.defaultCameraPosition, with: position)
+    public func defaultCameraPosition(_ position: AVCaptureDevice.Position, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.defaultCameraPosition, value: position, setting: .cameraPosition, fallback: fallback)
     }
 
-    public func defaultFlashMode(_ mode: AVCaptureDevice.FlashMode) -> Self {
-        overriding(\.defaultFlashMode, with: mode)
+    public func defaultFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.defaultFlashMode, value: mode, setting: .flash, fallback: fallback)
     }
 
-    public func defaultZoomScale(_ scale: CGFloat) -> Self {
-        overriding(\.defaultZoomScale, with: scale)
+    public func defaultZoomScale(_ scale: CGFloat, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.defaultZoomScale, value: scale, setting: .zoom, fallback: fallback)
     }
 
-    public func maxFrontZoomFactor(_ factor: CGFloat) -> Self {
-        overriding(\.maxFrontZoomFactor, with: factor)
+    public func maxFrontZoomFactor(_ factor: CGFloat, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.maxFrontZoomFactor, value: factor, setting: .maxFrontZoom, fallback: fallback)
     }
 
-    public func maxBackZoomFactor(_ factor: CGFloat) -> Self {
-        overriding(\.maxBackZoomFactor, with: factor)
+    public func maxBackZoomFactor(_ factor: CGFloat, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.maxBackZoomFactor, value: factor, setting: .maxBackZoom, fallback: fallback)
     }
 
-    public func mirrorFrontCamera(_ enabled: Bool) -> Self {
-        overriding(\.mirrorFrontCamera, with: enabled)
+    public func mirrorFrontCamera(_ enabled: Bool, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.mirrorFrontCamera, value: enabled, setting: .mirroring, fallback: fallback)
     }
 
-    public func torchLevel(_ level: Float) -> Self {
-        overriding(\.torchLevel, with: level)
+    public func torchLevel(_ level: Float, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.torchLevel, value: level, setting: .torch, fallback: fallback)
     }
 
-    public func defaultFocusMode(_ mode: AVCaptureDevice.FocusMode) -> Self {
-        overriding(\.defaultFocusMode, with: mode)
+    /// Prefer the requested focus mode, falling back to a supported mode by default.
+    public func defaultFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGFocusModeFallback? = nil) -> Self {
+        setting(\.defaultFocusMode, value: mode, setting: .focusMode,
+                fallback: fallback.map { $0 == .disabled ? .disabled : .automatic })
+            .overriding(\.focusModeFallback, with: fallback ?? .automatic)
     }
 
-    public func defaultExposureMode(_ mode: AVCaptureDevice.ExposureMode) -> Self {
-        overriding(\.defaultExposureMode, with: mode)
+    public func defaultExposureMode(_ mode: AVCaptureDevice.ExposureMode, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.defaultExposureMode, value: mode, setting: .exposureMode, fallback: fallback)
     }
 
-    public func photoQuality(_ prioritization: AVCapturePhotoOutput.QualityPrioritization) -> Self {
-        overriding(\.photoQualityPrioritization, with: prioritization)
+    public func photoQuality(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.photoQualityPrioritization, value: prioritization, setting: .photoQuality, fallback: fallback)
     }
 
-    public func photoFormat(_ format: AGPhotoFormat) -> Self {
-        overriding(\.photoFormat, with: format)
+    public func photoFormat(_ format: AGPhotoFormat, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.photoFormat, value: format, setting: .photoFormat, fallback: fallback)
     }
 
-    public func photoAspectRatio(_ ratio: AGPhotoAspectRatio) -> Self {
-        overriding(\.photoAspectRatio, with: ratio)
+    public func photoAspectRatio(_ ratio: AGPhotoAspectRatio, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.photoAspectRatio, value: ratio, setting: .photoAspectRatio, fallback: fallback)
     }
 
-    public func livePhotoMode(_ mode: AGLivePhotoMode) -> Self {
-        overriding(\.livePhotoMode, with: mode)
+    public func livePhotoMode(_ mode: AGLivePhotoMode, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.livePhotoMode, value: mode, setting: .livePhoto, fallback: fallback)
     }
 
-    public func sessionPreset(_ preset: AVCaptureSession.Preset) -> Self {
-        overriding(\.sessionPreset, with: preset)
+    /// Prefer `preset`; optionally use the first supported preset if it is unavailable.
+    public func sessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback? = nil) -> Self {
+        setting(\.sessionPreset, value: preset, setting: .sessionPreset,
+                fallback: fallback.map { $0 == .disabled ? .disabled : .automatic })
+            .overriding(\.sessionPresetFallback, with: fallback ?? .automatic)
     }
 
-    public func videoFrameRate(_ fps: Int32) -> Self {
-        overriding(\.videoFrameRate, with: fps)
+    public func videoFrameRate(_ fps: Int32, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.videoFrameRate, value: fps, setting: .frameRate, fallback: fallback)
     }
 
-    public func videoCodec(_ codec: AVVideoCodecType?) -> Self {
-        overriding(\.videoCodec, with: codec)
+    public func videoCodec(_ codec: AVVideoCodecType?, fallback: AGCameraFallback? = nil) -> Self {
+        setting(\.videoCodec, value: codec, setting: .videoCodec, fallback: fallback)
     }
 
     public func enableLogging(_ enabled: Bool) -> Self {

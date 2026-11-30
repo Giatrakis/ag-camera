@@ -20,6 +20,7 @@ public struct AGCameraView: View {
 
     @State private var showError = false
     @State private var errorMessage = ""
+    @State private var errorTitle = "Camera Error"
     @State private var focusPoint: CGPoint?
     @State private var focusRequestID = UUID()
     @State private var showFocusIndicator = false
@@ -81,7 +82,7 @@ public struct AGCameraView: View {
     
     public var body: some View {
         cameraLifecycle
-            .alert("Camera Error", isPresented: $showError) {
+            .alert(errorTitle, isPresented: $showError) {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(errorMessage)
@@ -835,6 +836,7 @@ private extension AGCameraView {
     }
 
     private func present(_ error: Error) {
+        errorTitle = (error as? CameraError)?.title ?? "Camera Operation Failed"
         errorMessage = error.localizedDescription
         showError = true
     }

@@ -10,6 +10,7 @@ class AGQualitySettingsManager {
 
     private let sessionManager: AGSessionManager
     private var preferredVideoStabilizationMode: AVCaptureVideoStabilizationMode?
+    private var stabilizationFallback: AGCameraFallback = .automatic
 
     var currentSessionPreset: AVCaptureSession.Preset {
         sessionManager.currentSessionPreset
@@ -23,25 +24,26 @@ class AGQualitySettingsManager {
         self.sessionManager = sessionManager
     }
 
-    func setSessionPreset(_ preset: AVCaptureSession.Preset) async throws {
-        try await sessionManager.setSessionPreset(preset)
+    func setSessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback = .automatic) async throws {
+        try await sessionManager.setSessionPreset(preset, fallback: fallback)
     }
 
     func setPhotoQualityPrioritization(_ prioritization: AVCapturePhotoOutput.QualityPrioritization) {
         sessionManager.setPhotoQualityPrioritization(prioritization)
     }
 
-    func setVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode) async {
+    func setVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback = .automatic) async throws {
+        stabilizationFallback = fallback
         preferredVideoStabilizationMode = mode
-        await applyVideoStabilizationMode()
+        try await applyVideoStabilizationMode()
     }
 
-    func applyVideoStabilizationMode() async {
+    func applyVideoStabilizationMode(fallback: AGCameraFallback? = nil) async throws {
         guard let mode = preferredVideoStabilizationMode else { return }
-        await sessionManager.applyVideoStabilizationMode(mode)
+        try await sessionManager.applyVideoStabilizationMode(mode, fallback: fallback ?? stabilizationFallback)
     }
 
-    func setFrameRate(fps: Int32) async throws {
-        try await sessionManager.setFrameRate(fps: fps)
+    func setFrameRate(fps: Int32, fallback: AGCameraFallback = .automatic) async throws {
+        try await sessionManager.setFrameRate(fps: fps, fallback: fallback)
     }
 }

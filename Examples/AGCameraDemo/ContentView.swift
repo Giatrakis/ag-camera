@@ -21,7 +21,12 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             AGCameraView(manager: cameraManager)
-                .exposureBias($exposureBias)
+//                .exposureBias($exposureBias)
+                .showDefaultControls(false)
+                .enableTapToFocus(false)
+                .videoGravity(.resizeAspectFill)
+                .defaultCameraPosition(.front)
+                .sessionPreset(.hd1920x1080)
                 .onPhotoCapture { image in
                     guard let data = cameraManager.lastCapturedPhotoData else { return }
                     presentedSheet = .photo(CapturedPhoto(image: image, data: data))

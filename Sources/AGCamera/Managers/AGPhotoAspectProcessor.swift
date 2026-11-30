@@ -3,11 +3,11 @@ import Foundation
 import ImageIO
 
 enum AGPhotoAspectProcessor {
-    static func crop(_ data: Data, to aspectRatio: AGPhotoAspectRatio) throws -> Data {
+    static func crop(_ data: Data, to aspectRatio: AGPhotoAspectRatio, fallback: AGCameraFallback = .disabled) throws -> Data {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
               let type = CGImageSourceGetType(source) else {
-            throw CameraError.captureFailed
+            throw CameraError.operationFailed(operation: "Photo Processing", reason: "The captured photo data could not be decoded. Capture another photo and try again.")
         }
 
         let width = image.width
@@ -29,12 +29,14 @@ enum AGPhotoAspectProcessor {
             height: cropHeight
         )
         guard let cropped = image.cropping(to: rect) else {
-            throw CameraError.captureFailed
+            if fallback == .automatic { return data }
+            throw CameraError.operationFailed(operation: "Photo Processing", reason: "The photo could not be cropped to the selected aspect ratio. Choose another aspect ratio and try again.")
         }
 
         let output = NSMutableData()
         guard let imageDestination = CGImageDestinationCreateWithData(output, type, 1, nil) else {
-            throw CameraError.captureFailed
+            if fallback == .automatic { return data }
+            throw CameraError.operationFailed(operation: "Photo Processing", reason: "An encoder is unavailable for this photo format. Choose another photo format and try again.")
         }
         var properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any] ?? [:]
         properties[kCGImagePropertyPixelWidth as String] = cropWidth
@@ -47,7 +49,8 @@ enum AGPhotoAspectProcessor {
         }
         CGImageDestinationAddImage(imageDestination, cropped, properties as CFDictionary)
         guard CGImageDestinationFinalize(imageDestination) else {
-            throw CameraError.captureFailed
+            if fallback == .automatic { return data }
+            throw CameraError.operationFailed(operation: "Photo Processing", reason: "The cropped photo could not be encoded. Capture another photo or choose another format.")
         }
         return output as Data
     }

@@ -25,6 +25,10 @@ class AGCaptureManager: NSObject {
     var photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization = .quality
     var photoFormat: AGPhotoFormat = .automatic
     var videoCodec: AVVideoCodecType?
+    var photoFormatFallback: AGCameraFallback = .automatic
+    var flashFallback: AGCameraFallback = .automatic
+    var photoQualityFallback: AGCameraFallback = .automatic
+    var videoCodecFallback: AGCameraFallback = .automatic
 
     private(set) var isRecording = false
     private(set) var recordingDuration: TimeInterval = 0.0
@@ -56,33 +60,41 @@ class AGCaptureManager: NSObject {
 
     func capturePhoto() async throws -> Data {
         let result = try await capturePhoto(live: false)
-        guard case .still(let data) = result else { throw CameraError.captureFailed }
+        guard case .still(let data) = result else { throw CameraError.operationFailed(operation: "Photo Capture", reason: "A still photo was requested, but a Live Photo was returned. Try capturing again.") }
         return data
     }
 
     func captureLivePhoto() async throws -> AGLivePhotoCapture {
         let result = try await capturePhoto(live: true)
-        guard case .live(let capture) = result else { throw CameraError.captureFailed }
+        guard case .live(let capture) = result else { throw CameraError.operationFailed(operation: "Live Photo Capture", reason: "A Live Photo was requested, but only a still photo was returned. Check Live Photo availability and try again.") }
         return capture
     }
 
     private func capturePhoto(live: Bool) async throws -> AGPhotoCaptureResult {
         guard let photoOutput = sessionManager.photoOutput else {
-            throw CameraError.captureFailed
+            throw CameraError.sessionNotConfigured
         }
 
         if let existingTask = photoCaptureTask {
-            guard isLivePhotoCapture == live else { throw CameraError.captureFailed }
+            guard isLivePhotoCapture == live else { throw CameraError.operationFailed(operation: "Photo Capture", reason: "A different type of photo capture is already in progress. Wait for it to finish and try again.") }
             return try await existingTask.value
         }
         if live {
             guard sessionManager.livePhotoState.isEnabled else { throw CameraError.livePhotoUnavailable }
         }
+        let format = try photoFormatFallback.resolve(photoFormat, alternatives: [.automatic], name: "Photo Format", isSupported: { format in
+            guard let type = format.fileType, let codec = format.codec else { return true }
+            return photoOutput.availablePhotoFileTypes.contains(type) && photoOutput.supportedPhotoCodecTypes(for: type).contains(codec)
+        }, log: log)
+        let resolvedFlash = try flashFallback.resolve(flashMode, alternatives: [.off], name: "Flash Mode", isSupported: { $0 == .off || photoOutput.supportedFlashModes.contains($0) }, log: log)
+        let resolvedQuality = try photoQualityFallback.resolve(photoQualityPrioritization,
+            alternatives: [.balanced, .speed], name: "Photo Quality",
+            isSupported: { $0.rawValue <= photoOutput.maxPhotoQualityPrioritization.rawValue }, log: log)
         let photoSettings: AVCapturePhotoSettings
-        if let fileType = photoFormat.fileType, let codec = photoFormat.codec {
+        if let fileType = format.fileType, let codec = format.codec {
             guard photoOutput.availablePhotoFileTypes.contains(fileType),
                   photoOutput.supportedPhotoCodecTypes(for: fileType).contains(codec) else {
-                throw CameraError.unsupportedPhotoFormat
+                throw CameraError.unsupportedSetting(name: "Photo Format", value: photoFormat.rawValue)
             }
             photoSettings = AVCapturePhotoSettings(
                 rawPixelFormatType: 0,
@@ -102,7 +114,7 @@ class AGCaptureManager: NSObject {
                 self.photoProcessingResult = nil
                 self.livePhotoMovieResult = nil
 
-                photoSettings.photoQualityPrioritization = photoQualityPrioritization
+                photoSettings.photoQualityPrioritization = resolvedQuality
                 if live {
                     let movieURL = FileManager.default.temporaryDirectory
                         .appendingPathComponent(UUID().uuidString)
@@ -113,9 +125,7 @@ class AGCaptureManager: NSObject {
                     self.pendingLivePhotoURL = nil
                 }
 
-                if photoOutput.supportedFlashModes.contains(flashMode) {
-                    photoSettings.flashMode = flashMode
-                }
+                photoSettings.flashMode = resolvedFlash
 
                 self.photoReadinessCoordinator?.startTrackingCaptureRequest(using: photoSettings)
                 photoOutput.capturePhoto(with: photoSettings, delegate: self)
@@ -136,13 +146,15 @@ class AGCaptureManager: NSObject {
         if let existingTask = videoRecordingStartTask {
             return try await existingTask.value
         }
-        guard !isRecording,
-              recordingVideoOutput.connection(with: .video) != nil,
+        guard !isRecording else {
+            throw CameraError.operationFailed(operation: "Video Recording Start", reason: "Video recording is already active. Stop the current recording before starting another.")
+        }
+        guard recordingVideoOutput.connection(with: .video) != nil,
               recordingAudioOutput.connection(with: .audio) != nil else {
-            throw CameraError.recordingFailed
+            throw CameraError.operationFailed(operation: "Video Recording Start", reason: "The video or microphone connection is missing. Finish recording setup and try again.")
         }
         let task = Task<URL, Error> {
-            try await videoRecorder.start(codec: videoCodec)
+            try await videoRecorder.start(codec: videoCodec, fallback: videoCodecFallback)
         }
 
         videoRecordingStartTask = task
@@ -159,7 +171,7 @@ class AGCaptureManager: NSObject {
             return result
         } catch {
             videoRecordingStartTask = nil
-            throw error
+            throw CameraError.wrapping(error, operation: "Video Recording Start")
         }
     }
 
@@ -167,7 +179,7 @@ class AGCaptureManager: NSObject {
         if let existingTask = videoRecordingStopTask {
             return try await existingTask.value
         }
-        guard isRecording else { throw CameraError.recordingFailed }
+        guard isRecording else { throw CameraError.operationFailed(operation: "Video Recording Stop", reason: "There is no active video recording to stop. Start a recording first.") }
         let task = Task<URL, Error> { try await videoRecorder.stop() }
 
         videoRecordingStopTask = task
@@ -181,7 +193,7 @@ class AGCaptureManager: NSObject {
         } catch {
             videoRecordingStopTask = nil
             finishRecordingDurationTracking()
-            throw error
+            throw CameraError.wrapping(error, operation: "Video Recording Stop")
         }
     }
 
@@ -218,8 +230,9 @@ class AGCaptureManager: NSObject {
         processingResult: Result<Data, Error>?,
         captureError: Error?
     ) -> Result<Data, Error> {
-        if let captureError { return .failure(captureError) }
-        return processingResult ?? .failure(CameraError.captureFailed)
+        if let captureError { return .failure(CameraError.wrapping(captureError, operation: "Photo Capture")) }
+        return processingResult?.mapError { CameraError.wrapping($0, operation: "Photo Processing") }
+            ?? .failure(CameraError.operationFailed(operation: "Photo Capture", reason: "The camera finished capture without returning processed photo data. Try capturing again."))
     }
 
     static func resolvedLivePhotoResult(
@@ -230,11 +243,11 @@ class AGCaptureManager: NSObject {
         case (.success(let data), .some(.success(let movieURL))):
             return .success(AGLivePhotoCapture(photoData: data, pairedVideoURL: movieURL))
         case (.failure(let error), _):
-            return .failure(error)
+            return .failure(CameraError.wrapping(error, operation: "Live Photo Capture"))
         case (_, .some(.failure(let error))):
-            return .failure(error)
+            return .failure(CameraError.wrapping(error, operation: "Live Photo Capture"))
         default:
-            return .failure(CameraError.captureFailed)
+            return .failure(CameraError.operationFailed(operation: "Live Photo Capture", reason: "The paired Live Photo video was not returned. Try capturing again or turn Live Photos off."))
         }
     }
 }
@@ -253,7 +266,7 @@ extension AGCaptureManager: AVCapturePhotoCaptureDelegate {
             } else if let imageData {
                 self.photoProcessingResult = .success(imageData)
             } else {
-                self.photoProcessingResult = .failure(CameraError.captureFailed)
+                self.photoProcessingResult = .failure(CameraError.operationFailed(operation: "Photo Processing", reason: "The camera could not produce encoded photo data. Choose another photo format and try again."))
             }
         }
     }

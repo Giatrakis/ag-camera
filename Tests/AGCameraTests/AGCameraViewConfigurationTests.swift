@@ -74,6 +74,91 @@ struct AGCameraViewConfigurationTests {
     }
 
     @Test
+    func sessionPresetFallbackIsAutomaticByDefaultAndLastModifierWins() {
+        let manager = AGCameraManager()
+        let view = AGCameraView(manager: manager)
+            .sessionPreset(.hd1920x1080, fallback: .automatic)
+
+        #expect(AGCameraConfiguration.default.sessionPresetFallback == .automatic)
+        #expect(view.configuration.sessionPresetFallback == .automatic)
+        #expect(manager.configuration.sessionPresetFallback == .automatic)
+        #expect(view.sessionPreset(.photo).configuration.sessionPresetFallback == .automatic)
+        let custom = view.sessionPreset(.hd1920x1080, fallback: .presets([.hd1280x720]))
+        #expect(custom.configuration.sessionPresetFallback == .presets([.hd1280x720]))
+        #expect(AGCameraConfiguration(sessionPresetFallback: .automatic).sessionPresetFallback == .automatic)
+        #expect(view.sessionPreset(.hd1920x1080, fallback: .disabled).configuration.sessionPresetFallback == .disabled)
+        #expect(AGCameraView(manager: manager).sessionPreset(.hd1920x1080).configuration.sessionPresetFallback == .automatic)
+    }
+
+    @Test
+    func presetSelectionAlwaysPrefersRequestedPreset() throws {
+        for policy: AGSessionPresetFallback in [.disabled, .automatic, .presets([.photo])] {
+            let preset = try policy.resolve(.hd1920x1080) { _ in true }
+            #expect(preset == .hd1920x1080)
+        }
+    }
+
+    @Test
+    func automaticPresetSelectionPrefersLowerVideoResolution() throws {
+        let preset = try AGSessionPresetFallback.automatic.resolve(.hd1920x1080) {
+            [.photo, .high, .medium, .hd4K3840x2160, .hd1280x720].contains($0)
+        }
+        #expect(preset == .hd1280x720)
+        let photo = try AGSessionPresetFallback.automatic.resolve(.hd1920x1080) { $0 == .photo }
+        #expect(photo == .photo)
+    }
+
+    @Test
+    func automaticPresetSelectionUsesDocumentedOrder() throws {
+        let cases: [(AVCaptureSession.Preset, [AVCaptureSession.Preset])] = [
+            (.hd4K3840x2160, [.hd1920x1080, .hd1280x720, .vga640x480, .cif352x288, .medium, .low, .photo]),
+            (.hd1920x1080, [.hd1280x720, .vga640x480, .cif352x288, .medium, .low, .photo]),
+            (.hd1280x720, [.vga640x480, .cif352x288, .medium, .low, .photo]),
+            (.iFrame1280x720, [.vga640x480, .cif352x288, .medium, .low, .photo]),
+            (.iFrame960x540, [.vga640x480, .cif352x288, .medium, .low, .photo]),
+            (.vga640x480, [.cif352x288, .medium, .low, .photo]),
+            (.cif352x288, [.medium, .low, .photo]),
+            (.medium, [.low, .photo]), (.low, [.photo]),
+            (.photo, [.high, .medium, .low]), (.high, [.medium, .low, .photo]),
+            (.inputPriority, [.high, .medium, .low, .photo])
+        ]
+        for (requested, expected) in cases {
+            var attempted: [AVCaptureSession.Preset] = []
+            #expect(throws: CameraError.self) {
+                try AGSessionPresetFallback.automatic.resolve(requested) {
+                    attempted.append($0)
+                    return false
+                }
+            }
+            #expect(attempted == [requested] + expected)
+        }
+    }
+
+    @Test
+    func customPresetSelectionHonorsOrderAndSkipsDuplicates() throws {
+        var attempted: [AVCaptureSession.Preset] = []
+        let policy = AGSessionPresetFallback.presets([.hd1920x1080, .vga640x480, .vga640x480, .hd1280x720])
+        let preset = try policy.resolve(.hd1920x1080) {
+            attempted.append($0)
+            return $0 == .hd1280x720
+        }
+        #expect(preset == .hd1280x720)
+        #expect(attempted == [.hd1920x1080, .vga640x480, .hd1280x720])
+    }
+
+    @Test
+    func disabledAndCustomPoliciesDoNotUseUnlistedPresets() {
+        for policy: AGSessionPresetFallback in [.disabled, .presets([]), .presets([.hd1280x720])] {
+            #expect(throws: CameraError.self) {
+                try policy.resolve(.hd1920x1080) { $0 == .photo }
+            }
+        }
+        #expect(throws: CameraError.self) {
+            try AGSessionPresetFallback.automatic.resolve(.hd1920x1080) { _ in false }
+        }
+    }
+
+    @Test
     func photoFormatSelectionUpdatesCaptureConfiguration() throws {
         #expect(AGPhotoFormat.automatic.fileType == nil)
         #expect(AGPhotoFormat.automatic.codec == nil)
@@ -154,9 +239,9 @@ struct AGCameraViewConfigurationTests {
             captureError: nil
         )
         if case .failure(let error as CameraError) = result {
-            #expect(error == .captureFailed)
+            #expect(error == .operationFailed(operation: "Photo Capture", reason: "The camera finished capture without returning processed photo data. Try capturing again."))
         } else {
-            Issue.record("An early photo failure must produce captureFailed")
+            Issue.record("An early photo failure must explain the missing processed data")
         }
 
         let photo = Data([1, 2, 3])
@@ -191,7 +276,7 @@ struct AGCameraViewConfigurationTests {
             movieResult: nil
         )
         if case .failure(let error as CameraError) = incomplete {
-            #expect(error == .captureFailed)
+            #expect(error == .operationFailed(operation: "Live Photo Capture", reason: "The paired Live Photo video was not returned. Try capturing again or turn Live Photos off."))
         } else {
             Issue.record("A missing paired movie must fail the capture")
         }
@@ -216,10 +301,10 @@ struct AGCameraViewConfigurationTests {
         let manager = AGCameraManager()
 
         do {
-            try await manager.setFrameRate(fps: 0)
+            try await manager.setFrameRate(fps: 0, fallback: .disabled)
             Issue.record("Zero frame rate must be rejected")
         } catch let error as CameraError {
-            #expect(error == .invalidConfiguration)
+            #expect(error == .invalidSetting(name: "Video Frame Rate", value: "0.0", requirement: "Use a finite number greater than zero."))
         } catch {
             Issue.record("Unexpected error: \(error)")
         }

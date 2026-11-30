@@ -33,7 +33,7 @@ struct AGCameraPublicAPITests {
     func videoDataOutputRequiresConfiguredSession() async {
         let manager = AGCameraManager()
 
-        await #expect(throws: CameraError.setupFailed) {
+        await #expect(throws: CameraError.sessionNotConfigured) {
             try await manager.addVideoDataOutput(AVCaptureVideoDataOutput())
         }
     }

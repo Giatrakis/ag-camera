@@ -15,16 +15,24 @@ class AGMediaLibraryManager {
         self.permissionManager = permissionManager
     }
 
+    private func saveChanges(_ changes: @escaping () -> Void) async throws {
+        do {
+            try await PHPhotoLibrary.shared().performChanges(changes)
+        } catch {
+            throw CameraError.wrapping(error, operation: "Save to Photos")
+        }
+    }
+
     func savePhotoToLibrary(_ data: Data) async throws {
         guard await permissionManager.requestPhotoLibraryPermission() else {
-            throw CameraError.permissionDenied
+            throw CameraError.photoLibraryPermissionDenied
         }
 
         guard AGPhotoFormat.fileExtension(for: data) != nil else {
-            throw CameraError.captureFailed
+            throw CameraError.operationFailed(operation: "Save Photo", reason: "The photo data is not a recognized image. Capture another photo and try saving again.")
         }
 
-        try await PHPhotoLibrary.shared().performChanges {
+        try await saveChanges {
             let request = PHAssetCreationRequest.forAsset()
             request.addResource(with: .photo, data: data, options: nil)
         }
@@ -32,10 +40,10 @@ class AGMediaLibraryManager {
 
     func saveLivePhotoToLibrary(_ capture: AGLivePhotoCapture) async throws {
         guard await permissionManager.requestPhotoLibraryPermission() else {
-            throw CameraError.permissionDenied
+            throw CameraError.photoLibraryPermissionDenied
         }
 
-        try await PHPhotoLibrary.shared().performChanges {
+        try await saveChanges {
             let request = PHAssetCreationRequest.forAsset()
             request.addResource(with: .photo, data: capture.photoData, options: nil)
             let options = PHAssetResourceCreationOptions()
@@ -46,10 +54,10 @@ class AGMediaLibraryManager {
 
     func saveVideoToLibrary(url: URL) async throws {
         guard await permissionManager.requestPhotoLibraryPermission() else {
-            throw CameraError.permissionDenied
+            throw CameraError.photoLibraryPermissionDenied
         }
 
-        try await PHPhotoLibrary.shared().performChanges {
+        try await saveChanges {
             PHAssetCreationRequest.creationRequestForAssetFromVideo(atFileURL: url)
         }
 

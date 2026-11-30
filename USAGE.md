@@ -77,7 +77,7 @@ Photo quality accepts `.speed`, `.balanced`, or `.quality`. Photo format accepts
 
 Photo aspect defaults to 4:3. Set `.photoAspectRatio(.sixteenNine)` on the view for an initial choice or call `camera.setPhotoAspectRatio(.square)` while running. The built-in Aspect panel offers 4:3, 16:9, and 1:1. The selected ratio crops the preview and encoded still photo from the center. Video recordings retain their configured video dimensions. The still resource of a Live Photo is also cropped; its paired movie retains the camera's original dimensions.
 
-The front camera is mirrored by default in the preview and captured media. Set `mirrorFrontCamera: false` to turn that off. Zoom caps are in the displayed zoom scale and are also limited by hardware support. Torch level is from `0` (off) to `1` (full power); the torch must be available on the selected camera. Logging is enabled by default and can be disabled per camera manager.
+The front camera is mirrored by default in the preview and captured media. Set `mirrorFrontCamera: false` to turn that off. Zoom caps are in the displayed zoom scale and are also limited by hardware support. Torch level is from `0` (off) to `1` (full power); automatic fallback clamps the level and keeps unavailable torches off. Logging is enabled by default and can be disabled per camera manager.
 
 ## Permissions
 
@@ -208,7 +208,7 @@ With the `.photo` session preset, AVFoundation may deliver preview-sized video s
 
 ## Camera controls
 
-`AGCameraManager` exposes `switchCamera()`, `setFlashMode(_:)`, `toggleFlash()`, `setTorch(enabled:)`, `setTorch(level:)`, `setZoom(factor:)`, `setFocus(at:)`, `setExposure(at:)`, `setFocusAndExposure(at:)`, and `setExposureBias(_:)`. Focus and exposure points are normalized device points in the range 0...1. `AGCameraView` converts taps on its preview into device points. `currentExposureBias`, `minExposureBias`, and `maxExposureBias` expose the active camera's EV value and limits; `setExposureBias(_:)` clamps requested values to those limits. The manager also exposes `setPhotoQualityPrioritization(_:)`, `setSessionPreset(_:)`, `setFrameRate(fps:)`, `setVideoCodec(_:)`, and `setLoggingEnabled(_:)`. The session preset setter is asynchronous and throws if unsupported; the frame rate setter throws if unsupported. Codec support is checked when recording starts.
+`AGCameraManager` exposes `switchCamera()`, `setFlashMode(_:)`, `toggleFlash()`, `setTorch(enabled:)`, `setTorch(level:)`, `setZoom(factor:)`, `setFocus(at:)`, `setExposure(at:)`, `setFocusAndExposure(at:)`, and `setExposureBias(_:)`. Focus and exposure points are normalized device points in the range 0...1. `AGCameraView` converts taps on its preview into device points. `currentExposureBias`, `minExposureBias`, and `maxExposureBias` expose the active camera's EV value and limits; `setExposureBias(_:)` clamps requested values to those limits by default, or rejects out-of-range values with fallback disabled. The manager also exposes `setPhotoQualityPrioritization(_:)`, `setSessionPreset(_:)`, `setFrameRate(fps:)`, `setVideoCodec(_:)`, and `setLoggingEnabled(_:)`. Session presets and frame rates fall back automatically by default; with fallback disabled, unsupported requests throw a specific error. Codec support is checked when recording starts.
 
 Zoom, focus, exposure, torch, frame rate, and session preset setters are `async throws` so camera-device configuration runs off the main actor. Call them with `try await` from custom controls. Video stabilization is also asynchronous (`await camera.setVideoStabilizationMode(_:)`). Flash mode, photo quality, codec, and logging setters remain synchronous.
 
@@ -220,7 +220,121 @@ Zoom, focus, exposure, torch, frame rate, and session preset setters are `async 
 try await camera.setSessionPreset(.hd1920x1080)
 ```
 
+Session presets use automatic fallback by default when the requested preset is unsupported:
+
+```swift
+AGCameraView(manager: camera)
+    .sessionPreset(.hd1920x1080, fallback: .automatic)
+
+// Or configure it directly:
+let configuration = AGCameraConfiguration(
+    sessionPreset: .hd1920x1080,
+    sessionPresetFallback: .automatic
+)
+
+// Runtime changes support the same option:
+try await camera.setSessionPreset(.hd1920x1080, fallback: .automatic)
+```
+
+`fallback` defaults to `.automatic`. Pass `.disabled` to require the requested preset. The requested preset always wins when supported. `.presets([...])` tries only the listed alternatives, in order, and fails if none work:
+
+```swift
+AGCameraView(manager: camera)
+    .sessionPreset(.hd1920x1080, fallback: .presets([.hd1280x720, .vga640x480]))
+    // Use fallback: .disabled to require the requested preset.
+```
+
+`.automatic` follows these rules:
+
+- For fixed video resolutions, try smaller standard resolutions in order: 4K → 1080p → 720p → VGA → CIF, starting below the requested resolution. The iFrame presets fall back to VGA, then CIF. Then try `.medium`, `.low`, and finally `.photo`.
+- For `.photo`, try `.high`, `.medium`, then `.low`.
+- For `.medium`, try `.low`, then `.photo`; for `.low`, try `.photo`.
+- For `.high` and other presets, try `.high` (if different from the request), `.medium`, `.low`, then `.photo`.
+
+Adaptive presets do not guarantee a particular resolution, and `.photo` can change video dimensions. Use an explicit list when exact video sizes matter. Each candidate is checked once against the current session. Use `camera.currentSessionPreset` after setup to read the actual preset; `configuration.sessionPreset` retains the requested preference. Fallback choices are logged when logging is enabled. If no candidate is supported, configuration still fails.
+
+Support is checked with the selected camera and session outputs attached. Fallback handles an unsupported preset only; the shared `invalidConfiguration` error can also indicate invalid numeric settings or unsupported focus/exposure modes. It does not retry those errors, change the requested frame rate, or guarantee support after switching cameras or adding recording outputs.
+
 `setupSession()` is required before using the manager without `AGCameraView`. Call `requestCameraPermission()` first, then `setupSession()` and `startSession()`. Call `stopSession()` when capture is no longer needed. The start and stop methods queue session work; observe `isSessionRunning` for the resulting state.
+
+Focus modes also fall back automatically during setup, camera switches, runtime mode changes, and focus reset. The requested mode wins when supported; otherwise the SDK tries `.continuousAutoFocus`, `.autoFocus`, then `.locked`. If locked focus is supported, fixed-focus cameras use it. If no focus mode is settable, automatic fallback skips the focus change and leaves the existing hardware focus unchanged. Successful fallbacks are logged and do not show an alert. The requested default remains in `configuration.defaultFocusMode` for later camera switches.
+
+```swift
+// Automatic fallback is the default.
+AGCameraView(manager: camera)
+    .defaultFocusMode(.continuousAutoFocus)
+    .sessionPreset(.hd1920x1080)
+
+// Require exact settings instead.
+AGCameraView(manager: camera)
+    .defaultFocusMode(.continuousAutoFocus, fallback: .disabled)
+    .sessionPreset(.hd1920x1080, fallback: .disabled)
+
+try await camera.setFocusMode(.continuousAutoFocus) // automatic fallback
+try await camera.setFocusMode(.continuousAutoFocus, fallback: .disabled)
+```
+
+Direct configuration uses `focusModeFallback: .automatic` (the default) or `.disabled`. Focus fallback does not add tap-to-focus support to a camera without focus-point support. Exposure modes also select supported alternatives by default. Strict focus selection still fails when the requested mode is unsupported. Missing exposure modes or session presets still produce specific errors when no usable fallback exists.
+
+## Fallback for camera settings
+
+The default global policy is `.automatic`. Capability-dependent modifiers and runtime setters inherit it unless an explicit policy is supplied. Pure presentation options such as grid style, control visibility, logging, and video gravity apply directly and do not need fallback.
+
+```swift
+AGCameraView(manager: camera)
+    .sessionPreset(.hd1920x1080)
+    .defaultExposureMode(.custom)
+    .photoFormat(.heif)
+    .videoFrameRate(60)
+    .torchLevel(1)
+
+// Strict globally, with one automatic exception:
+AGCameraView(manager: camera)
+    .fallback(.disabled)
+    .photoFormat(.heif, fallback: .automatic)
+
+// Automatic globally, but require a specific codec:
+AGCameraView(manager: camera)
+    .videoCodec(.hevc, fallback: .disabled)
+
+let strictConfiguration = AGCameraConfiguration(fallback: .disabled)
+let configuration = AGCameraConfiguration(
+    fallbackOverrides: [.photoFormat: .disabled, .frameRate: .automatic]
+)
+
+try await camera.setExposureMode(.custom, fallback: .disabled)
+try await camera.setFrameRate(fps: 60, fallback: .automatic)
+try await camera.setTorch(level: 1, fallback: .disabled)
+```
+
+Per-setting overrides win over the global policy regardless of modifier order. Repeating a setting modifier without a `fallback` argument clears its override so it inherits the global policy again. Existing focus/session policies still support `.disabled` and ordered session `.presets([...])` alternatives. Runtime setters inherit configured policies; explicit policies for persistent capture settings are retained for later captures.
+
+| Setting | Automatic behavior |
+| --- | --- |
+| Camera position | Use another available camera when the requested position is absent. |
+| Session preset | Try the documented lower-resolution and adaptive presets; re-evaluate when switching cameras. |
+| Focus/exposure modes | Keep the request when supported; otherwise choose supported automatic modes, then locked mode. |
+| Focus/exposure points | Clamp coordinates to 0...1; skip a point control that the camera does not support. |
+| Exposure bias | Clamp to the device range; retain the current bias in custom exposure mode. |
+| Zoom and zoom limits | Replace invalid values with defaults; clamp the applied zoom to camera limits. |
+| Torch and flash | Clamp torch level to 0...1; keep an unavailable torch off/current, and use flash off when unsupported. |
+| Photo format/quality | Use automatic format or a supported lower quality. |
+| Photo aspect ratio | If cropping or encoding fails after decoding a valid photo, return the original photo. Corrupt photo data still fails. |
+| Live Photo mode | Continue with still photos if Live Photos or their audio setup are unavailable. |
+| Video frame rate | Select the nearest supported frame rate, including fractional endpoints; preserve automatic frame rate when enabled. |
+| Video codec | Try the system's recommended codec, H.264, then HEVC, checking actual writer support. |
+| Stabilization | Select supported standard stabilization or turn stabilization off. |
+| Front-camera mirroring | Apply the request where supported; otherwise keep the connection's existing mirroring. |
+
+Successful capability fallbacks do not raise an alert. Strict throwing setters return a specific error; existing nonthrowing setters such as flash, photo quality, and stabilization report strict failures through `manager.error` / `.onError`. Stabilization is validated when a recording connection is available. The SDK does not report a failed capture as successful: denied camera/Photos access, missing required recording audio, unavailable capture hardware, storage failures, and unusable photo/video results remain errors. `captureSelectedPhoto()` can return a still photo when Live Photos are unavailable; `captureLivePhoto()` requires an actual paired Live Photo and can still fail.
+
+## Error alerts
+
+Built-in alerts use `CameraError.title` for the heading and `localizedDescription` for the explanation. Custom interfaces can use the same properties in `.onError` or when catching a thrown `CameraError`.
+
+Errors distinguish unsupported session presets (including the requested resolution and attempted fallbacks), invalid setting values, unsupported focus/exposure modes and photo formats, unavailable torch, unsupported frame rates, missing session inputs/outputs, incomplete photo data, recording state and encoding failures, and denied camera/microphone/Photos permissions. When a system API fails, its localized explanation is retained with the operation that failed.
+
+`CameraError` now includes `invalidSetting`, `unsupportedSetting`, `unsupportedSessionPreset`, `sessionNotConfigured`, `photoLibraryPermissionDenied`, and `operationFailed`. The previous generic cases remain available for existing clients, but known failures use the specific cases. Update exhaustive error switches to handle the new cases. A successful preset fallback is logged and does not show an error alert.
 
 ## Current scope
 

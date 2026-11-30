@@ -3,6 +3,21 @@ import AVFoundation
 
 @MainActor
 public struct AGCameraConfiguration {
+    public var fallback: AGCameraFallback
+    public var fallbackOverrides: [AGCameraSetting: AGCameraFallback]
+
+    public func fallbackPolicy(for setting: AGCameraSetting) -> AGCameraFallback {
+        fallbackOverrides[setting] ?? fallback
+    }
+
+    var effectiveFocusModeFallback: AGFocusModeFallback {
+        fallbackPolicy(for: .focusMode) == .disabled ? .disabled : focusModeFallback
+    }
+
+    var effectiveSessionPresetFallback: AGSessionPresetFallback {
+        fallbackPolicy(for: .sessionPreset) == .disabled ? .disabled : sessionPresetFallback
+    }
+
     public var handlePermissions: Bool
     public var showDefaultControls: Bool
     public var enableTapToFocus: Bool {
@@ -24,6 +39,7 @@ public struct AGCameraConfiguration {
     public var maxBackZoomFactor: CGFloat
     public var mirrorFrontCamera: Bool
     public var torchLevel: Float
+    public var focusModeFallback: AGFocusModeFallback
     public var defaultFocusMode: AVCaptureDevice.FocusMode
     public var defaultExposureMode: AVCaptureDevice.ExposureMode
     public var photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization
@@ -31,11 +47,14 @@ public struct AGCameraConfiguration {
     public var photoAspectRatio: AGPhotoAspectRatio
     public var livePhotoMode: AGLivePhotoMode
     public var sessionPreset: AVCaptureSession.Preset
+    public var sessionPresetFallback: AGSessionPresetFallback
     public var videoFrameRate: Int32
     public var videoCodec: AVVideoCodecType?
     public var enableLogging: Bool
 
     public init(
+        fallback: AGCameraFallback = .automatic,
+        fallbackOverrides: [AGCameraSetting: AGCameraFallback] = [:],
         handlePermissions: Bool = true,
         showDefaultControls: Bool = true,
         enableTapToFocus: Bool = true,
@@ -51,16 +70,20 @@ public struct AGCameraConfiguration {
         mirrorFrontCamera: Bool = true,
         torchLevel: Float = 1.0,
         defaultFocusMode: AVCaptureDevice.FocusMode = .continuousAutoFocus,
+        focusModeFallback: AGFocusModeFallback = .automatic,
         defaultExposureMode: AVCaptureDevice.ExposureMode = .continuousAutoExposure,
         photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization = .quality,
         photoFormat: AGPhotoFormat = .automatic,
         photoAspectRatio: AGPhotoAspectRatio = .fourThree,
         livePhotoMode: AGLivePhotoMode = .off,
         sessionPreset: AVCaptureSession.Preset = .photo,
+        sessionPresetFallback: AGSessionPresetFallback = .automatic,
         videoFrameRate: Int32 = 30,
         videoCodec: AVVideoCodecType? = nil,
         enableLogging: Bool = true
     ) {
+        self.fallback = fallback
+        self.fallbackOverrides = fallbackOverrides
         self.handlePermissions = handlePermissions
         self.showDefaultControls = showDefaultControls
         self.tapToFocusBehavior = enableTapToFocus ? tapToFocusBehavior : .none
@@ -75,15 +98,26 @@ public struct AGCameraConfiguration {
         self.mirrorFrontCamera = mirrorFrontCamera
         self.torchLevel = torchLevel
         self.defaultFocusMode = defaultFocusMode
+        self.focusModeFallback = focusModeFallback
         self.defaultExposureMode = defaultExposureMode
         self.photoQualityPrioritization = photoQualityPrioritization
         self.photoFormat = photoFormat
         self.photoAspectRatio = photoAspectRatio
         self.livePhotoMode = livePhotoMode
         self.sessionPreset = sessionPreset
+        self.sessionPresetFallback = sessionPresetFallback
         self.videoFrameRate = videoFrameRate
         self.videoCodec = videoCodec
         self.enableLogging = enableLogging
+    }
+
+    mutating func normalizeNumericSettings(log: AGCameraLog) throws {
+        photoQualityPrioritization = try fallbackPolicy(for: .photoQuality).resolve(photoQualityPrioritization, alternatives: [.balanced, .speed], name: "Photo Quality", isSupported: { [.quality, .balanced, .speed].contains($0) }, log: log)
+        maxFrontZoomFactor = CGFloat(try fallbackPolicy(for: .maxFrontZoom).positive(Double(maxFrontZoomFactor), default: 3, name: "Maximum Front Zoom", log: log))
+        maxBackZoomFactor = CGFloat(try fallbackPolicy(for: .maxBackZoom).positive(Double(maxBackZoomFactor), default: 40, name: "Maximum Back Zoom", log: log))
+        defaultZoomScale = CGFloat(try fallbackPolicy(for: .zoom).positive(Double(defaultZoomScale), default: 1, name: "Default Zoom", log: log))
+        torchLevel = Float(try fallbackPolicy(for: .torch).number(Double(torchLevel), default: 1, range: 0...1, name: "Torch Level", log: log))
+        videoFrameRate = Int32(try fallbackPolicy(for: .frameRate).positive(Double(videoFrameRate), default: 30, name: "Video Frame Rate", log: log))
     }
 
     public static let `default` = AGCameraConfiguration()

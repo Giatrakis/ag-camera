@@ -24,30 +24,24 @@ class AGZoomManager {
         self.log = log
     }
 
-    @discardableResult func setZoom(factor: CGFloat, maximumZoomFactor: CGFloat? = nil) async throws -> CGFloat {
-        guard factor.isFinite, factor > 0 else {
-            throw CameraError.invalidConfiguration
-        }
-        if let maximumZoomFactor {
-            guard maximumZoomFactor.isFinite, maximumZoomFactor > 0 else {
-                throw CameraError.invalidConfiguration
-            }
-        }
+    @discardableResult func setZoom(factor: CGFloat, maximumZoomFactor: CGFloat? = nil, fallback: AGCameraFallback = .automatic) async throws -> CGFloat {
+        let factor = CGFloat(try fallback.positive(Double(factor), default: 1, name: "Zoom Factor", log: log))
 
-        return try await sessionManager.performDeviceOperation { [log] device, position in
+
+        return try await sessionManager.performDeviceOperation(operationName: "Zoom") { [log] device, position in
             try device.lockForConfiguration()
             defer { device.unlockForConfiguration() }
 
             let multiplier = device.displayVideoZoomFactorMultiplier
             guard multiplier.isFinite, multiplier > 0 else {
-                throw CameraError.invalidConfiguration
+                throw CameraError.operationFailed(operation: "Zoom", reason: "The camera reported an invalid zoom multiplier. Select another camera or reopen the camera and try again.")
             }
             let hardwareMinimum = device.minAvailableVideoZoomFactor * multiplier
             let hardwareMaximum = device.maxAvailableVideoZoomFactor * multiplier
             let defaultMaximum: CGFloat = position == .front ? 3.0 : 40.0
-            let requestedMaximum = maximumZoomFactor ?? defaultMaximum
+            let requestedMaximum = CGFloat(try fallback.positive(Double(maximumZoomFactor ?? defaultMaximum), default: Double(defaultMaximum), name: "Maximum Zoom", log: log))
             let maxUIZoom = max(hardwareMinimum, min(requestedMaximum, hardwareMaximum))
-            let requestedZoom = min(max(factor, hardwareMinimum), maxUIZoom)
+            let requestedZoom = CGFloat(try fallback.number(Double(factor), default: 1, range: Double(hardwareMinimum)...Double(maxUIZoom), name: "Zoom Factor", log: log))
             let deviceZoom = requestedZoom / multiplier
 
             device.videoZoomFactor = deviceZoom

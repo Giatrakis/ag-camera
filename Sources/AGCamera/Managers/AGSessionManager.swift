@@ -4,7 +4,7 @@ struct AGZoomState: Sendable {
     let factor: CGFloat
     let minimum: CGFloat
     let maximum: CGFloat
-    let didApplyDeviceSettings: Bool
+    let settingsError: CameraError?
 }
 
 struct AGLivePhotoState: Sendable {
@@ -54,7 +54,10 @@ final class AGSessionManager {
     func setupSession(
         for position: AVCaptureDevice.Position,
         preset: AVCaptureSession.Preset = .photo,
-        prepareLivePhoto: Bool = false
+        fallback: AGSessionPresetFallback = .automatic,
+        prepareLivePhoto: Bool = false,
+        cameraFallback: AGCameraFallback = .automatic,
+        livePhotoFallback: AGCameraFallback = .automatic
     ) async throws {
         guard permissionManager.isCameraAuthorized else {
             throw CameraError.permissionDenied
@@ -63,7 +66,10 @@ final class AGSessionManager {
         try await worker.setupSession(
             for: position,
             preset: preset,
-            prepareLivePhoto: prepareLivePhoto
+            fallback: fallback,
+            prepareLivePhoto: prepareLivePhoto,
+            cameraFallback: cameraFallback,
+            livePhotoFallback: livePhotoFallback
         )
     }
 
@@ -74,17 +80,19 @@ final class AGSessionManager {
     func prepareVideoRecording(
         videoOutput: AVCaptureVideoDataOutput,
         audioOutput: AVCaptureAudioDataOutput,
-        mirrorFrontCamera: Bool
+        mirrorFrontCamera: Bool,
+        mirrorFallback: AGCameraFallback = .automatic
     ) async throws {
         try await worker.prepareVideoRecording(
             videoOutput: videoOutput,
             audioOutput: audioOutput,
-            mirrorFrontCamera: mirrorFrontCamera
+            mirrorFrontCamera: mirrorFrontCamera,
+            mirrorFallback: mirrorFallback
         )
     }
 
-    func configureVideoMirroring(for position: AVCaptureDevice.Position, mirrorFrontCamera: Bool) {
-        worker.configureVideoMirroring(for: position, mirrorFrontCamera: mirrorFrontCamera)
+    func configureVideoMirroring(for position: AVCaptureDevice.Position, mirrorFrontCamera: Bool, fallback: AGCameraFallback = .automatic) throws {
+        try worker.configureVideoMirroring(for: position, mirrorFrontCamera: mirrorFrontCamera, fallback: fallback)
     }
 
     func startSession(completion: @escaping @Sendable (Bool) -> Void) {
@@ -99,39 +107,40 @@ final class AGSessionManager {
         worker.setPhotoQualityPrioritization(prioritization)
     }
 
-    func applyVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode) async {
-        await worker.applyVideoStabilizationMode(mode)
+    func applyVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback = .automatic) async throws {
+        try await worker.applyVideoStabilizationMode(mode, fallback: fallback)
     }
 
-    func setSessionPreset(_ preset: AVCaptureSession.Preset) async throws {
-        try await worker.setSessionPreset(preset)
+    func setSessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback = .automatic) async throws {
+        try await worker.setSessionPreset(preset, fallback: fallback)
     }
 
     func addVideoDataOutput(_ output: AVCaptureVideoDataOutput) async throws {
         try await worker.addVideoDataOutput(output)
     }
 
-    func setFrameRate(fps: Int32) async throws {
-        guard fps > 0 else { throw CameraError.invalidConfiguration }
-        try await performDeviceOperation { device, _ in
-            guard !device.isAutoVideoFrameRateEnabled,
-                  device.activeFormat.videoSupportedFrameRateRanges.contains(where: { range in
-                      range.minFrameRate <= Double(fps) && Double(fps) <= range.maxFrameRate
-                  }) else {
-                throw CameraError.invalidConfiguration
+    func setFrameRate(fps: Int32, fallback: AGCameraFallback = .automatic) async throws {
+        if fallback == .disabled { try CameraError.validatePositive(Double(fps), name: "Video Frame Rate") }
+        try await performDeviceOperation(operationName: "Frame Rate Change") { device, _ in
+            if device.isAutoVideoFrameRateEnabled {
+                if fallback == .automatic { return }
+                throw CameraError.operationFailed(operation: "Frame Rate Change", reason: "Automatic video frame rate is enabled. Disable it before requesting a fixed frame rate.")
             }
+            let ranges = device.activeFormat.videoSupportedFrameRateRanges.map { $0.minFrameRate...$0.maxFrameRate }
+            let selected = try fallback.frameRate(Double(fps), ranges: ranges)
             try device.lockForConfiguration()
             defer { device.unlockForConfiguration() }
-            let duration = CMTime(value: 1, timescale: fps)
+            let duration = CMTime(seconds: 1 / selected, preferredTimescale: 1_000_000_000)
             device.activeVideoMinFrameDuration = duration
             device.activeVideoMaxFrameDuration = duration
         }
     }
 
     func performDeviceOperation<Value: Sendable>(
+        operationName: String = "Camera Setting Change",
         _ operation: @escaping @Sendable (AVCaptureDevice, AVCaptureDevice.Position) throws -> Value
     ) async throws -> Value {
-        try await worker.performDeviceOperation(operation)
+        try await worker.performDeviceOperation(operationName: operationName, operation)
     }
 
     func switchCamera(
@@ -139,8 +148,15 @@ final class AGSessionManager {
         zoomFactor: CGFloat,
         maximumZoomFactor: CGFloat,
         focusMode: AVCaptureDevice.FocusMode,
+        focusModeFallback: AGFocusModeFallback = .automatic,
         exposureMode: AVCaptureDevice.ExposureMode,
-        mirrorFrontCamera: Bool
+        mirrorFrontCamera: Bool,
+        cameraFallback: AGCameraFallback = .automatic,
+        exposureFallback: AGCameraFallback = .automatic,
+        zoomFallback: AGCameraFallback = .automatic,
+        mirrorFallback: AGCameraFallback = .automatic,
+        preset: AVCaptureSession.Preset = .photo,
+        presetFallback: AGSessionPresetFallback = .automatic
     ) async throws -> AGZoomState {
         guard !isSwitchingCamera else { throw CameraError.cameraSwitchInProgress }
         isSwitchingCamera = true
@@ -150,8 +166,15 @@ final class AGSessionManager {
             zoomFactor: zoomFactor,
             maximumZoomFactor: maximumZoomFactor,
             focusMode: focusMode,
+            focusModeFallback: focusModeFallback,
             exposureMode: exposureMode,
-            mirrorFrontCamera: mirrorFrontCamera
+            mirrorFrontCamera: mirrorFrontCamera,
+            cameraFallback: cameraFallback,
+            exposureFallback: exposureFallback,
+            zoomFallback: zoomFallback,
+            mirrorFallback: mirrorFallback,
+            preset: preset,
+            presetFallback: presetFallback
         )
     }
 }
@@ -191,12 +214,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
     }
 
     private func supportedSessionPresetsOnQueue() -> [AVCaptureSession.Preset] {
-        let presets: [AVCaptureSession.Preset] = [
-            .photo, .high, .medium, .low, .hd1280x720, .hd1920x1080,
-            .hd4K3840x2160, .iFrame960x540, .iFrame1280x720,
-            .vga640x480, .cif352x288
-        ]
-        return presets.filter { captureSession.canSetSessionPreset($0) }
+        AGSessionPresetFallback.supportedCandidates.filter { captureSession.canSetSessionPreset($0) }
     }
 
     private func capabilitiesOnQueue() -> AGCameraCapabilities? {
@@ -226,7 +244,10 @@ private final class CameraSessionWorker: @unchecked Sendable {
     func setupSession(
         for position: AVCaptureDevice.Position,
         preset: AVCaptureSession.Preset,
-        prepareLivePhoto: Bool
+        fallback: AGSessionPresetFallback,
+        prepareLivePhoto: Bool,
+        cameraFallback: AGCameraFallback,
+        livePhotoFallback: AGCameraFallback
     ) async throws {
         try await withCheckedThrowingContinuation { continuation in
             queue.async {
@@ -247,16 +268,18 @@ private final class CameraSessionWorker: @unchecked Sendable {
                 self.captureSession.beginConfiguration()
 
                 do {
-                    guard self.captureSession.canSetSessionPreset(preset) else {
-                        throw CameraError.invalidConfiguration
-                    }
-                    self.captureSession.sessionPreset = preset
-                    try self.replaceVideoInput(for: position)
+                    try self.replaceVideoInput(for: position, fallback: cameraFallback)
                     if prepareLivePhoto {
-                        try self.setupAudioInput()
+                        do { try self.setupAudioInput() }
+                        catch {
+                            if livePhotoFallback == .disabled { throw error }
+                            self.log.warning("Live Photo audio unavailable; continuing with still photos", category: "Fallback")
+                        }
                     }
                     try self.setupPhotoOutput()
-                    if prepareLivePhoto, let output = self.storedPhotoOutput,
+                    // Preset support must be evaluated against the actual camera and outputs.
+                    self.captureSession.sessionPreset = try self.resolveSessionPresetOnQueue(preset, fallback: fallback)
+                    if prepareLivePhoto, self.storedAudioDeviceInput != nil, let output = self.storedPhotoOutput,
                        output.isLivePhotoCaptureSupported {
                         output.isLivePhotoCaptureEnabled = true
                     } else if prepareLivePhoto, let input = self.storedAudioDeviceInput {
@@ -264,7 +287,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
                         self.storedAudioDeviceInput = nil
                     }
 
-                    self.storedCurrentPosition = position
+                    self.storedCurrentPosition = self.storedCurrentDevice?.position ?? position
                     self.storedIsConfigured = true
                     self.captureSession.commitConfiguration()
                     continuation.resume()
@@ -283,13 +306,14 @@ private final class CameraSessionWorker: @unchecked Sendable {
     func prepareVideoRecording(
         videoOutput: AVCaptureVideoDataOutput,
         audioOutput: AVCaptureAudioDataOutput,
-        mirrorFrontCamera: Bool
+        mirrorFrontCamera: Bool,
+        mirrorFallback: AGCameraFallback = .automatic
     ) async throws {
         let outputs = QueuedRecordingOutputs(video: videoOutput, audio: audioOutput)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
                 guard self.storedIsConfigured else {
-                    continuation.resume(throwing: CameraError.setupFailed)
+                    continuation.resume(throwing: CameraError.sessionNotConfigured)
                     return
                 }
                 guard self.storedAudioDeviceInput == nil || self.storedRecordingVideoOutput == nil || self.storedRecordingAudioOutput == nil else {
@@ -297,7 +321,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
                        self.storedRecordingAudioOutput?.connection(with: .audio) != nil {
                         continuation.resume()
                     } else {
-                        continuation.resume(throwing: CameraError.recordingFailed)
+                        continuation.resume(throwing: CameraError.operationFailed(operation: "Recording Setup", reason: "The video or audio capture connection is missing. Reopen the camera and try again."))
                     }
                     return
                 }
@@ -306,11 +330,13 @@ private final class CameraSessionWorker: @unchecked Sendable {
                 let hadVideoOutput = self.storedRecordingVideoOutput != nil
                 let hadAudioOutput = self.storedRecordingAudioOutput != nil
                 self.captureSession.beginConfiguration()
+                var configurationOpen = true
                 do {
                     try self.setupAudioInput()
                     try self.setupRecordingVideoOutput(outputs.video)
                     try self.setupRecordingAudioOutput(outputs.audio)
                     self.captureSession.commitConfiguration()
+                    configurationOpen = false
                     guard self.storedRecordingVideoOutput?.connection(with: .video) != nil,
                           self.storedRecordingAudioOutput?.connection(with: .audio) != nil else {
                         self.captureSession.beginConfiguration()
@@ -327,15 +353,17 @@ private final class CameraSessionWorker: @unchecked Sendable {
                             self.storedRecordingAudioOutput = nil
                         }
                         self.captureSession.commitConfiguration()
-                        continuation.resume(throwing: CameraError.recordingFailed)
+                        continuation.resume(throwing: CameraError.operationFailed(operation: "Recording Setup", reason: "The video or audio capture connection is missing. Reopen the camera and try again."))
                         return
                     }
-                    self.configureVideoMirroringOnQueue(
+                    try self.configureVideoMirroringOnQueue(
                         for: self.storedCurrentPosition,
-                        mirrorFrontCamera: mirrorFrontCamera
+                        mirrorFrontCamera: mirrorFrontCamera,
+                        fallback: mirrorFallback
                     )
                     continuation.resume()
                 } catch {
+                    if !configurationOpen { self.captureSession.beginConfiguration() }
                     if !hadAudioInput, let input = self.storedAudioDeviceInput {
                         self.captureSession.removeInput(input)
                         self.storedAudioDeviceInput = nil
@@ -359,7 +387,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<AGLivePhotoState, Error>) in
             queue.async {
                 guard self.storedIsConfigured, let output = self.storedPhotoOutput else {
-                    continuation.resume(throwing: CameraError.setupFailed)
+                    continuation.resume(throwing: CameraError.sessionNotConfigured)
                     return
                 }
                 self.captureSession.beginConfiguration()
@@ -441,35 +469,61 @@ private final class CameraSessionWorker: @unchecked Sendable {
         }
     }
 
-    func applyVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode) async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+    func applyVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
-                if let connection = self.storedRecordingVideoOutput?.connection(with: .video),
-                   connection.isVideoStabilizationSupported {
-                    connection.preferredVideoStabilizationMode = mode
+                guard let connection = self.storedRecordingVideoOutput?.connection(with: .video),
+                      let device = self.storedCurrentDevice else {
+                    continuation.resume()
+                    return
                 }
-                continuation.resume()
+                do {
+                    let resolved = try fallback.resolve(mode, alternatives: [.standard, .off], name: "Video Stabilization", isSupported: {
+                        $0 == .off || (connection.isVideoStabilizationSupported && ($0 == .auto || device.activeFormat.isVideoStabilizationModeSupported($0)))
+                    }, log: self.log)
+                    connection.preferredVideoStabilizationMode = resolved
+                    continuation.resume()
+                } catch { continuation.resume(throwing: error) }
             }
         }
     }
 
-    func configureVideoMirroring(for position: AVCaptureDevice.Position, mirrorFrontCamera: Bool) {
-        queue.sync {
-            configureVideoMirroringOnQueue(for: position, mirrorFrontCamera: mirrorFrontCamera)
+    func configureVideoMirroring(for position: AVCaptureDevice.Position, mirrorFrontCamera: Bool, fallback: AGCameraFallback = .automatic) throws {
+        try queue.sync {
+            try configureVideoMirroringOnQueue(for: position, mirrorFrontCamera: mirrorFrontCamera, fallback: fallback)
         }
     }
 
-    func setSessionPreset(_ preset: AVCaptureSession.Preset) async throws {
+    private func resolveSessionPresetOnQueue(
+        _ preset: AVCaptureSession.Preset,
+        fallback: AGSessionPresetFallback
+    ) throws -> AVCaptureSession.Preset {
+        do {
+            let resolved = try fallback.resolve(preset) {
+                self.captureSession.canSetSessionPreset($0)
+            }
+            if resolved != preset {
+                log.warning("Session preset \(preset.rawValue) unsupported; using \(resolved.rawValue)", category: "SessionWorker")
+            }
+            return resolved
+        } catch {
+            log.error("Session preset \(preset.rawValue) unsupported for current inputs/outputs (fallback: \(fallback))", category: "SessionWorker")
+            throw error
+        }
+    }
+
+    func setSessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
-                guard self.captureSession.canSetSessionPreset(preset) else {
-                    continuation.resume(throwing: CameraError.invalidConfiguration)
-                    return
+                do {
+                    let resolved = try self.resolveSessionPresetOnQueue(preset, fallback: fallback)
+                    self.captureSession.beginConfiguration()
+                    self.captureSession.sessionPreset = resolved
+                    self.captureSession.commitConfiguration()
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
                 }
-                self.captureSession.beginConfiguration()
-                self.captureSession.sessionPreset = preset
-                self.captureSession.commitConfiguration()
-                continuation.resume()
             }
         }
     }
@@ -480,7 +534,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
             queue.async {
                 let output = queuedOutput.value
                 guard self.storedIsConfigured else {
-                    continuation.resume(throwing: CameraError.setupFailed)
+                    continuation.resume(throwing: CameraError.sessionNotConfigured)
                     return
                 }
                 guard !self.captureSession.outputs.contains(where: { $0 === output }) else {
@@ -491,7 +545,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
                 self.captureSession.beginConfiguration()
                 guard self.captureSession.canAddOutput(output) else {
                     self.captureSession.commitConfiguration()
-                    continuation.resume(throwing: CameraError.setupFailed)
+                    continuation.resume(throwing: CameraError.operationFailed(operation: "Video Output Setup", reason: "The current camera session cannot add the requested video output. Remove incompatible outputs or choose another preset."))
                     return
                 }
                 self.captureSession.addOutput(output)
@@ -502,18 +556,19 @@ private final class CameraSessionWorker: @unchecked Sendable {
     }
 
     func performDeviceOperation<Value: Sendable>(
+        operationName: String = "Camera Setting Change",
         _ operation: @escaping @Sendable (AVCaptureDevice, AVCaptureDevice.Position) throws -> Value
     ) async throws -> Value {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Value, Error>) in
             queue.async {
                 guard let device = self.storedCurrentDevice else {
-                    continuation.resume(throwing: CameraError.cameraNotAvailable)
+                    continuation.resume(throwing: CameraError.sessionNotConfigured)
                     return
                 }
                 do {
                     continuation.resume(returning: try operation(device, self.storedCurrentPosition))
                 } catch {
-                    continuation.resume(throwing: error)
+                    continuation.resume(throwing: CameraError.wrapping(error, operation: operationName))
                 }
             }
         }
@@ -524,8 +579,15 @@ private final class CameraSessionWorker: @unchecked Sendable {
         zoomFactor: CGFloat,
         maximumZoomFactor: CGFloat,
         focusMode: AVCaptureDevice.FocusMode,
+        focusModeFallback: AGFocusModeFallback = .automatic,
         exposureMode: AVCaptureDevice.ExposureMode,
-        mirrorFrontCamera: Bool
+        mirrorFrontCamera: Bool,
+        cameraFallback: AGCameraFallback = .automatic,
+        exposureFallback: AGCameraFallback = .automatic,
+        zoomFallback: AGCameraFallback = .automatic,
+        mirrorFallback: AGCameraFallback = .automatic,
+        preset: AVCaptureSession.Preset = .photo,
+        presetFallback: AGSessionPresetFallback = .automatic
     ) async throws -> AGZoomState {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<AGZoomState, Error>) in
             queue.async {
@@ -538,39 +600,48 @@ private final class CameraSessionWorker: @unchecked Sendable {
                     )
                 }
                 guard self.storedIsConfigured else {
-                    continuation.resume(throwing: CameraError.setupFailed)
+                    continuation.resume(throwing: CameraError.sessionNotConfigured)
                     return
                 }
 
                 do {
-                    guard let camera = self.getCamera(for: newPosition) else {
-                        throw CameraError.cameraNotAvailable
+                    let camera = try self.selectCamera(for: newPosition, fallback: cameraFallback)
+                    if zoomFallback == .disabled {
+                        try CameraError.validatePositive(Double(zoomFactor), name: "Zoom Factor")
+                        try CameraError.validatePositive(Double(maximumZoomFactor), name: "Maximum Zoom")
                     }
-                    guard zoomFactor.isFinite, zoomFactor > 0,
-                          maximumZoomFactor.isFinite, maximumZoomFactor > 0,
-                          camera.isFocusModeSupported(focusMode),
-                          camera.isExposureModeSupported(exposureMode) else {
-                        throw CameraError.invalidConfiguration
-                    }
+                    let resolvedFocusMode = try focusModeFallback.resolve(focusMode, isSupported: camera.isFocusModeSupported, log: self.log)
+                    let resolvedExposureMode = try exposureFallback.exposureMode(exposureMode, on: camera, log: self.log)
                     let replacement = try AVCaptureDeviceInput(device: camera)
 
+                    let previousInput = self.storedVideoDeviceInput
+                    let previousPreset = self.captureSession.sessionPreset
                     self.captureSession.beginConfiguration()
                     do {
+                        // Adaptive quality allows connecting a lower-capability replacement camera.
+                        for bridge in [AVCaptureSession.Preset.high, .photo] where self.captureSession.canSetSessionPreset(bridge) {
+                            self.captureSession.sessionPreset = bridge
+                            break
+                        }
                         try self.replaceVideoInput(with: replacement)
+                        self.captureSession.sessionPreset = try self.resolveSessionPresetOnQueue(preset, fallback: presetFallback)
                     } catch {
+                        if let previousInput { try? self.replaceVideoInput(with: previousInput) }
+                        if self.captureSession.canSetSessionPreset(previousPreset) { self.captureSession.sessionPreset = previousPreset }
                         self.captureSession.commitConfiguration()
                         throw error
                     }
-                    self.storedCurrentPosition = newPosition
+                    self.storedCurrentPosition = camera.position
                     self.captureSession.commitConfiguration()
                     let zoomState: AGZoomState
                     do {
                         zoomState = try self.configureDevice(
                             factor: zoomFactor,
                             maximumZoomFactor: maximumZoomFactor,
-                            focusMode: focusMode,
-                            exposureMode: exposureMode,
-                            on: camera
+                            focusMode: resolvedFocusMode,
+                            exposureMode: resolvedExposureMode,
+                            on: camera,
+                            zoomFallback: zoomFallback
                         )
                     } catch {
                         self.log.warning(
@@ -582,12 +653,13 @@ private final class CameraSessionWorker: @unchecked Sendable {
                             factor: currentState.factor,
                             minimum: currentState.minimum,
                             maximum: currentState.maximum,
-                            didApplyDeviceSettings: false
+                            settingsError: CameraError.wrapping(error, operation: "Camera Settings Update")
                         )
                     }
-                    self.configureVideoMirroringOnQueue(
-                        for: newPosition,
-                        mirrorFrontCamera: mirrorFrontCamera
+                    try self.configureVideoMirroringOnQueue(
+                        for: camera.position,
+                        mirrorFrontCamera: mirrorFrontCamera,
+                        fallback: mirrorFallback
                     )
                     continuation.resume(returning: zoomState)
                 } catch {
@@ -597,10 +669,8 @@ private final class CameraSessionWorker: @unchecked Sendable {
         }
     }
 
-    private func replaceVideoInput(for position: AVCaptureDevice.Position) throws {
-        guard let camera = getCamera(for: position) else {
-            throw CameraError.cameraNotAvailable
-        }
+    private func replaceVideoInput(for position: AVCaptureDevice.Position, fallback: AGCameraFallback = .automatic) throws {
+        let camera = try selectCamera(for: position, fallback: fallback)
         let replacement = try AVCaptureDeviceInput(device: camera)
         try replaceVideoInput(with: replacement)
     }
@@ -620,7 +690,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
                 storedCurrentDevice = nil
                 storedIsConfigured = false
             }
-            throw CameraError.setupFailed
+            throw CameraError.operationFailed(operation: "Camera Input Setup", reason: "The session cannot use the selected camera input. Choose another camera or a compatible session preset.")
         }
 
         captureSession.addInput(replacement)
@@ -628,35 +698,47 @@ private final class CameraSessionWorker: @unchecked Sendable {
         storedCurrentDevice = replacement.device
     }
 
+    private static func validateModes(
+        focusMode: AVCaptureDevice.FocusMode?,
+        exposureMode: AVCaptureDevice.ExposureMode,
+        on device: AVCaptureDevice
+    ) throws {
+        if let focusMode, !device.isFocusModeSupported(focusMode) {
+            throw CameraError.unsupportedSetting(name: "Focus Mode", value: focusMode.agDisplayName)
+        }
+        guard device.isExposureModeSupported(exposureMode) else {
+            throw CameraError.unsupportedSetting(name: "Exposure Mode", value: exposureMode.agDisplayName)
+        }
+    }
+
     private func configureDevice(
         factor: CGFloat,
         maximumZoomFactor: CGFloat,
-        focusMode: AVCaptureDevice.FocusMode,
+        focusMode: AVCaptureDevice.FocusMode?,
         exposureMode: AVCaptureDevice.ExposureMode,
-        on device: AVCaptureDevice
+        on device: AVCaptureDevice,
+        zoomFallback: AGCameraFallback = .automatic
     ) throws -> AGZoomState {
         let multiplier = device.displayVideoZoomFactorMultiplier
-        guard factor.isFinite, factor > 0,
-              maximumZoomFactor.isFinite, maximumZoomFactor > 0,
-              multiplier.isFinite, multiplier > 0,
-              device.isFocusModeSupported(focusMode),
-              device.isExposureModeSupported(exposureMode) else {
-            throw CameraError.invalidConfiguration
-        }
+        try CameraError.validatePositive(Double(factor), name: "Zoom Factor")
+        try CameraError.validatePositive(Double(maximumZoomFactor), name: "Maximum Zoom")
+        try CameraError.validatePositive(Double(multiplier), name: "Camera Zoom Multiplier")
+        try Self.validateModes(focusMode: focusMode, exposureMode: exposureMode, on: device)
 
         let limits = zoomState(for: device, maximumZoomFactor: maximumZoomFactor)
-        let appliedZoom = min(max(factor, limits.minimum), limits.maximum)
+        let appliedZoom = CGFloat(try zoomFallback.number(Double(factor), default: 1,
+            range: Double(limits.minimum)...Double(limits.maximum), name: "Zoom Factor", log: log))
 
         try device.lockForConfiguration()
         defer { device.unlockForConfiguration() }
         device.videoZoomFactor = appliedZoom / multiplier
-        device.focusMode = focusMode
+        if let focusMode { device.focusMode = focusMode }
         device.exposureMode = exposureMode
         return AGZoomState(
             factor: device.videoZoomFactor * multiplier,
             minimum: limits.minimum,
             maximum: limits.maximum,
-            didApplyDeviceSettings: true
+            settingsError: nil
         )
     }
 
@@ -669,14 +751,15 @@ private final class CameraSessionWorker: @unchecked Sendable {
             factor: device.videoZoomFactor * multiplier,
             minimum: minimum,
             maximum: maximum,
-            didApplyDeviceSettings: true
+            settingsError: nil
         )
     }
 
     private func configureVideoMirroringOnQueue(
         for position: AVCaptureDevice.Position,
-        mirrorFrontCamera: Bool
-    ) {
+        mirrorFrontCamera: Bool,
+        fallback: AGCameraFallback = .automatic
+    ) throws {
         let shouldMirror = position == .front && mirrorFrontCamera
         if let connection = storedRecordingVideoOutput?.connection(with: .video),
            let device = storedCurrentDevice {
@@ -693,8 +776,14 @@ private final class CameraSessionWorker: @unchecked Sendable {
         }
         let outputs: [AVCaptureOutput?] = [storedPhotoOutput, storedRecordingVideoOutput]
         for output in outputs.compactMap({ $0 }) {
-            guard let connection = output.connection(with: .video),
-                  connection.isVideoMirroringSupported else { continue }
+            guard let connection = output.connection(with: .video) else { continue }
+            guard connection.isVideoMirroringSupported else {
+                if connection.isVideoMirrored != shouldMirror {
+                    if fallback == .disabled { throw CameraError.unsupportedSetting(name: "Video Mirroring", value: String(shouldMirror)) }
+                    log.warning("Video mirroring unavailable; keeping the connection's current orientation", category: "Fallback")
+                }
+                continue
+            }
             connection.automaticallyAdjustsVideoMirroring = false
             connection.isVideoMirrored = shouldMirror
         }
@@ -704,7 +793,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
         guard storedPhotoOutput == nil else { return }
         let output = AVCapturePhotoOutput()
         guard captureSession.canAddOutput(output) else {
-            throw CameraError.setupFailed
+            throw CameraError.operationFailed(operation: "Photo Output Setup", reason: "The session cannot add a photo output. Choose a compatible session preset.")
         }
         captureSession.addOutput(output)
         storedPhotoOutput = output
@@ -713,7 +802,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
     private func setupRecordingVideoOutput(_ output: AVCaptureVideoDataOutput) throws {
         guard storedRecordingVideoOutput == nil else { return }
         guard captureSession.canAddOutput(output) else {
-            throw CameraError.setupFailed
+            throw CameraError.operationFailed(operation: "Video Output Setup", reason: "The session cannot add a recording video output. Choose a compatible preset or remove conflicting outputs.")
         }
         captureSession.addOutput(output)
         storedRecordingVideoOutput = output
@@ -722,7 +811,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
     private func setupRecordingAudioOutput(_ output: AVCaptureAudioDataOutput) throws {
         guard storedRecordingAudioOutput == nil else { return }
         guard captureSession.canAddOutput(output) else {
-            throw CameraError.setupFailed
+            throw CameraError.operationFailed(operation: "Audio Output Setup", reason: "The session cannot add a recording audio output. Reopen the camera and try again.")
         }
         captureSession.addOutput(output)
         storedRecordingAudioOutput = output
@@ -731,11 +820,11 @@ private final class CameraSessionWorker: @unchecked Sendable {
     private func setupAudioInput() throws {
         guard storedAudioDeviceInput == nil else { return }
         guard let audioDevice = AVCaptureDevice.default(for: .audio) else {
-            throw CameraError.setupFailed
+            throw CameraError.operationFailed(operation: "Microphone Setup", reason: "No microphone is available on this device. Connect a microphone or capture without audio.")
         }
         let input = try AVCaptureDeviceInput(device: audioDevice)
         guard captureSession.canAddInput(input) else {
-            throw CameraError.setupFailed
+            throw CameraError.operationFailed(operation: "Microphone Setup", reason: "The session cannot add the microphone input. Reopen the camera and try again.")
         }
         captureSession.addInput(input)
         storedAudioDeviceInput = input
@@ -754,6 +843,12 @@ private final class CameraSessionWorker: @unchecked Sendable {
         storedVideoDeviceInput = nil
         storedCurrentDevice = nil
         storedIsConfigured = false
+    }
+
+    private func selectCamera(for position: AVCaptureDevice.Position, fallback: AGCameraFallback) throws -> AVCaptureDevice {
+        let selected = try fallback.resolve(position, alternatives: [.back, .front], name: "Camera Position", isSupported: { self.getCamera(for: $0) != nil }, log: log)
+        guard let camera = getCamera(for: selected) else { throw CameraError.cameraNotAvailable }
+        return camera
     }
 
     private func getCamera(for position: AVCaptureDevice.Position) -> AVCaptureDevice? {
