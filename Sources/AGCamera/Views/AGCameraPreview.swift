@@ -94,6 +94,8 @@ struct AGCameraPreview: UIViewRepresentable {
     private func updateMirroring(for view: PreviewView) {
         guard isSessionConfigured, let connection = view.previewLayer.connection else { return }
 
+        view.updatePreviewRotation()
+
         if connection.isVideoMirroringSupported {
             if connection.automaticallyAdjustsVideoMirroring != view.mirrorFrontCamera {
                 connection.automaticallyAdjustsVideoMirroring = view.mirrorFrontCamera
@@ -117,6 +119,9 @@ struct AGCameraPreview: UIViewRepresentable {
         var onTapToFocus: ((CGPoint, CGPoint) -> Void)?
         var onVideoRectChanged: ((CGRect) -> Void)?
         private var reportedVideoRect = CGRect.null
+        private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
+        private var rotationObservation: NSKeyValueObservation?
+        private var rotationDeviceID: String?
 
         var previewLayer: AVCaptureVideoPreviewLayer {
             guard let previewLayer = layer as? AVCaptureVideoPreviewLayer else {
@@ -157,8 +162,47 @@ struct AGCameraPreview: UIViewRepresentable {
             onTapToFocus(location, devicePoint)
         }
 
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            updatePreviewRotation()
+        }
+
         override func layoutSubviews() {
             super.layoutSubviews()
+            updatePreviewRotation()
+            reportVideoRectIfChanged()
+        }
+
+        func updatePreviewRotation() {
+            guard isSessionConfigured,
+                  let device = previewLayer.session?.inputs
+                    .compactMap({ $0 as? AVCaptureDeviceInput })
+                    .first(where: { $0.device.hasMediaType(.video) })?.device else { return }
+
+            if rotationDeviceID != device.uniqueID {
+                rotationObservation = nil
+                let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
+                rotationCoordinator = coordinator
+                rotationDeviceID = device.uniqueID
+                rotationObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] coordinator, _ in
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self, self.rotationCoordinator === coordinator else { return }
+                        self.applyPreviewRotation(coordinator.videoRotationAngleForHorizonLevelPreview)
+                    }
+                }
+            }
+            if let rotationCoordinator {
+                applyPreviewRotation(rotationCoordinator.videoRotationAngleForHorizonLevelPreview)
+            }
+        }
+
+        private func applyPreviewRotation(_ angle: CGFloat) {
+            let rounded = ((angle / 90).rounded() * 90).truncatingRemainder(dividingBy: 360)
+            let rotation = rounded < 0 ? rounded + 360 : rounded
+            guard let connection = previewLayer.connection,
+                  connection.isVideoRotationAngleSupported(rotation),
+                  connection.videoRotationAngle != rotation else { return }
+            connection.videoRotationAngle = rotation
             reportVideoRectIfChanged()
         }
 
