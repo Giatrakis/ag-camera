@@ -105,8 +105,14 @@ public class AGCameraManager: NSObject {
     private let qualitySettings: AGQualitySettingsManager
     private let mediaLibrary: AGMediaLibraryManager
     private var zoomCommandID = 0
+    private var isConfiguringSession = false
     @ObservationIgnored let log: AGCameraLog
 
+    /// Initial/default preferences and persistent capture preferences. Runtime controls such
+    /// as `setZoom` do not rewrite their corresponding startup defaults.
+    public var requestedConfiguration: AGCameraConfiguration { configurationStore.value }
+
+    /// Legacy writable preferences. Assigning this value does not reconfigure a running session.
     public var configuration: AGCameraConfiguration { get { configurationStore.value } set { configurationStore.value = newValue } }
     public let permissionManager: AGPermissionManager
 
@@ -119,9 +125,15 @@ public class AGCameraManager: NSObject {
     }
 
     private var configuredZoomMaximum: CGFloat {
-        currentCameraPosition == .front
-            ? configuration.maxFrontZoomFactor
-            : configuration.maxBackZoomFactor
+        let requested = currentCameraPosition == .front ? configuration.maxFrontZoomFactor : configuration.maxBackZoomFactor
+        return requested.isFinite && requested > 0 ? requested : (currentCameraPosition == .front ? 3 : 40)
+    }
+
+    private func requireIdleCapturePipeline(_ operation: String) throws {
+        guard !isConfiguringSession, !isSwitchingCamera, !isRecording, !isPreparingVideoRecording,
+              !isFinalizingRecording, !recordingCoordinator.isCancellingRecording, !captureManager.isCapturingPhoto else {
+            throw CameraError.operationFailed(operation: operation, reason: "The capture pipeline is busy. Wait for setup, switching, capture, or recording finalization to finish before changing this setting.")
+        }
     }
 
     public init(configuration suppliedConfiguration: AGCameraConfiguration? = nil) {
@@ -228,7 +240,30 @@ public class AGCameraManager: NSObject {
 
 extension AGCameraManager {
 
+    /// Replace initial preferences before setup starts. Use runtime setters after setup.
+    public func configure(_ configuration: AGCameraConfiguration) throws {
+        guard !isConfiguringSession, !isSessionConfigured, !sessionManager.isConfigured else {
+            throw CameraError.operationFailed(operation: "Camera Configuration", reason: "Initial configuration cannot be replaced during or after session setup. Use the runtime setting methods, or create a new manager.")
+        }
+        self.configuration = configuration
+        currentCameraPosition = configuration.defaultCameraPosition
+        livePhotoMode = configuration.livePhotoMode
+        photoFormat = configuration.photoFormat
+        photoAspectRatio = configuration.photoAspectRatio
+        flashMode = configuration.defaultFlashMode
+        captureManager.flashMode = configuration.defaultFlashMode
+        captureManager.photoQualityPrioritization = configuration.photoQualityPrioritization
+        captureManager.photoFormat = configuration.photoFormat
+        captureManager.videoCodec = configuration.videoCodec
+        log.setEnabled(configuration.enableLogging)
+    }
+
     public func setupSession() async throws {
+        guard !isConfiguringSession else {
+            throw CameraError.operationFailed(operation: "Camera Setup", reason: "Session setup is already in progress. Wait for it to finish before starting another setup.")
+        }
+        isConfiguringSession = true
+        defer { isConfiguringSession = false }
         if configuration.handlePermissions {
             guard permissionManager.isCameraAuthorized else {
                 let error = CameraError.permissionDenied
@@ -238,7 +273,7 @@ extension AGCameraManager {
         }
 
         do {
-            try configuration.normalizeNumericSettings(log: log)
+            let defaults = try configuration.normalizedDefaults(log: log)
             configureCaptureFallbacks()
 
             if !sessionManager.isConfigured {
@@ -272,8 +307,8 @@ extension AGCameraManager {
                 fallback: policy(.mirroring)
             )
 
-            sessionManager.setPhotoQualityPrioritization(configuration.photoQualityPrioritization)
-            captureManager.photoQualityPrioritization = configuration.photoQualityPrioritization
+            sessionManager.setPhotoQualityPrioritization(defaults.photoQualityPrioritization)
+            captureManager.photoQualityPrioritization = defaults.photoQualityPrioritization
             captureManager.photoFormat = configuration.photoFormat
             captureManager.videoCodec = configuration.videoCodec
             try await focusExposure.configureDefaultModes(
@@ -284,8 +319,8 @@ extension AGCameraManager {
             )
 
             _ = try await zoomManager.setZoom(
-                factor: configuration.defaultZoomScale,
-                maximumZoomFactor: configuredZoomMaximum,
+                factor: defaults.defaultZoomScale,
+                maximumZoomFactor: currentCameraPosition == .front ? defaults.maxFrontZoomFactor : defaults.maxBackZoomFactor,
                 fallback: configuration.fallbackPolicy(for: .zoom)
             )
             refreshZoomState()
@@ -431,11 +466,11 @@ extension AGCameraManager {
             log.warning("Camera switch blocked - already in progress", category: "CameraManager")
             return
         }
-        guard !isPreparingVideoRecording else {
-            log.warning("Camera switch blocked - recording is starting", category: "CameraManager")
-            return
+        guard !isPreparingVideoRecording, !isFinalizingRecording, !recordingCoordinator.isCancellingRecording else {
+            throw CameraError.operationFailed(operation: "Camera Switch", reason: "Wait for recording preparation, finalization, or cancellation to finish before switching cameras.")
         }
 
+        let defaults = try configuration.normalizedDefaults(log: log)
         isSwitchingCamera = true
         let wasRecording = isRecording
         if wasRecording {
@@ -453,10 +488,10 @@ extension AGCameraManager {
 
             let zoomState = try await sessionManager.switchCamera(
                 to: newPosition,
-                zoomFactor: configuration.defaultZoomScale,
+                zoomFactor: defaults.defaultZoomScale,
                 maximumZoomFactor: newPosition == .front
-                    ? configuration.maxFrontZoomFactor
-                    : configuration.maxBackZoomFactor,
+                    ? defaults.maxFrontZoomFactor
+                    : defaults.maxBackZoomFactor,
                 focusMode: configuration.defaultFocusMode,
                 focusModeFallback: configuration.effectiveFocusModeFallback,
                 exposureMode: configuration.defaultExposureMode,
@@ -473,6 +508,7 @@ extension AGCameraManager {
             }
 
             currentCameraPosition = sessionManager.currentPosition
+            captureManager.updatePhotoRotationCoordinator()
             isTorchOn = false
             if isRecording {
                 do {
@@ -518,13 +554,18 @@ extension AGCameraManager {
         }
     }
 
+    /// Compatibility form: failures are reported through `error` and callbacks.
     public func setFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil) {
-        defer { refreshAppliedSettings() }
-        do {
-            try applyFlashMode(mode, fallback: policy(.flash, fallback))
-            if let fallback { configuration.fallbackOverrides[.flash] = fallback }
-        }
+        do { try updateFlashMode(mode, fallback: fallback) }
         catch { reportError(error, operation: "Flash Mode Change") }
+    }
+
+    /// Throwing form for custom controls. The caller owns handling a thrown failure.
+    public func updateFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil) throws {
+        defer { refreshAppliedSettings() }
+        try applyFlashMode(mode, fallback: policy(.flash, fallback))
+        if let fallback { configuration.fallbackOverrides[.flash] = fallback }
+        configuration.defaultFlashMode = mode
     }
 
     public func toggleFlash() {
@@ -560,13 +601,13 @@ extension AGCameraManager {
         try await setTorch(enabled: false)
     }
 
-    public func setTorch(level: Float, fallback: AGCameraFallback? = nil) async throws {
+    public func setTorch(level requestedLevel: Float, fallback: AGCameraFallback? = nil) async throws {
         defer { refreshAppliedSettings() }
         let fallbackOverride = fallback
         let fallback = policy(.torch, fallback)
-        let level = Float(try fallback.number(Double(level), default: 1, range: 0...1, name: "Torch Level", log: log))
+        let level = Float(try fallback.number(Double(requestedLevel), default: 1, range: 0...1, name: "Torch Level", log: log))
         isTorchOn = try await deviceControl.setTorch(enabled: level > 0, level: level, fallback: fallback)
-        configuration.torchLevel = level
+        configuration.torchLevel = requestedLevel
         if let fallbackOverride { configuration.fallbackOverrides[.torch] = fallbackOverride }
     }
 
@@ -612,7 +653,7 @@ extension AGCameraManager {
         currentExposureBias = try await focusExposure.setFocusAndExposure(at: point, resetExposureBias: true, focusFallback: policy(.focusPoint), exposureFallback: policy(.exposurePoint))
     }
 
-    public func setFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGFocusModeFallback? = nil) async throws {
+    public func setFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGCameraFallback? = nil) async throws {
         defer { refreshAppliedSettings() }
         try await focusExposure.setFocusMode(mode, fallback: fallback ?? configuration.effectiveFocusModeFallback)
     }
@@ -689,6 +730,7 @@ extension AGCameraManager {
 
     /// Prefer a preset, optionally trying automatic or explicitly ordered alternatives.
     public func setSessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback? = nil) async throws {
+        try requireIdleCapturePipeline("Session Preset Change")
         let fallbackOverride = fallback
         let fallback = fallback ?? configuration.effectiveSessionPresetFallback
         try await qualitySettings.setSessionPreset(preset, fallback: fallback)
@@ -705,15 +747,20 @@ extension AGCameraManager {
         refreshCapabilities()
     }
 
+    /// Compatibility form: failures are reported through `error` and callbacks.
     public func setPhotoQualityPrioritization(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil) {
+        do { try updatePhotoQualityPrioritization(prioritization, fallback: fallback) }
+        catch { reportError(error, operation: "Photo Quality Change") }
+    }
+
+    public func updatePhotoQualityPrioritization(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil) throws {
         defer { refreshAppliedSettings() }
-        do {
-            let resolved = try policy(.photoQuality, fallback).resolve(prioritization, alternatives: [.balanced, .speed], name: "Photo Quality", isSupported: { [.quality, .balanced, .speed].contains($0) }, log: log)
-            qualitySettings.setPhotoQualityPrioritization(resolved)
-            captureManager.photoQualityPrioritization = resolved
-            configuration.photoQualityPrioritization = resolved
-            if let fallback { configuration.fallbackOverrides[.photoQuality] = fallback }
-        } catch { reportError(error, operation: "Photo Quality Change") }
+        try requireIdleCapturePipeline("Photo Quality Change")
+        let resolved = try policy(.photoQuality, fallback).resolve(prioritization, alternatives: [.balanced, .speed], name: "Photo Quality", isSupported: { [.quality, .balanced, .speed].contains($0) }, log: log)
+        qualitySettings.setPhotoQualityPrioritization(resolved)
+        captureManager.photoQualityPrioritization = resolved
+        configuration.photoQualityPrioritization = prioritization
+        if let fallback { configuration.fallbackOverrides[.photoQuality] = fallback }
     }
 
     public func setPhotoFormat(_ requested: AGPhotoFormat, fallback: AGCameraFallback? = nil) throws {
@@ -763,14 +810,20 @@ extension AGCameraManager {
         qualitySettings.supportedSessionPresets
     }
 
+    /// Compatibility form: failures are reported through `error` and callbacks.
     public func setVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback? = nil) async {
-        do {
-            try await qualitySettings.setVideoStabilizationMode(mode, fallback: policy(.videoStabilization, fallback))
-            if let fallback { configuration.fallbackOverrides[.videoStabilization] = fallback }
-        } catch { reportError(error, operation: "Video Stabilization Change") }
+        do { try await updateVideoStabilizationMode(mode, fallback: fallback) }
+        catch { reportError(error, operation: "Video Stabilization Change") }
+    }
+
+    public func updateVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback? = nil) async throws {
+        try requireIdleCapturePipeline("Video Stabilization Change")
+        try await qualitySettings.setVideoStabilizationMode(mode, fallback: policy(.videoStabilization, fallback))
+        if let fallback { configuration.fallbackOverrides[.videoStabilization] = fallback }
     }
 
     public func setFrameRate(fps: Int32, fallback: AGCameraFallback? = nil) async throws {
+        try requireIdleCapturePipeline("Frame Rate Change")
         try await qualitySettings.setFrameRate(fps: fps, fallback: policy(.frameRate, fallback))
         configuration.videoFrameRate = fps
         if let fallback { configuration.fallbackOverrides[.frameRate] = fallback }

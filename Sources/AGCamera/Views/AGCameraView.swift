@@ -620,7 +620,7 @@ private extension AGCameraView {
                 present(error, after: errorCursor)
             }
         }
-        .disabled(!manager.isSessionRunning || manager.isPreparingVideoRecording)
+        .disabled(!manager.isSessionRunning || manager.isPreparingVideoRecording || manager.isFinalizingRecording)
         .opacity(manager.isSessionRunning ? 1 : 0)
     }
 }

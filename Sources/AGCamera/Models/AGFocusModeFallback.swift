@@ -1,12 +1,9 @@
 import AVFoundation
 
-/// Controls how an unsupported focus mode is handled.
-public enum AGFocusModeFallback: Sendable, Equatable {
-    /// Prefer the requested mode, then continuous autofocus, autofocus, and locked focus; leave fixed focus unchanged if none are settable.
-    case automatic
-    /// Require the requested focus mode.
-    case disabled
+/// Compatibility spelling. Use `AGCameraFallback` for all general setting policies.
+public typealias AGFocusModeFallback = AGCameraFallback
 
+extension AGCameraFallback {
     func resolve(
         _ requested: AVCaptureDevice.FocusMode,
         isSupported: (AVCaptureDevice.FocusMode) -> Bool,

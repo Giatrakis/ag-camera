@@ -1,9 +1,11 @@
 import AVFoundation
 import Foundation
+import ImageIO
 import Observation
 import Synchronization
 import Testing
 import UIKit
+import UniformTypeIdentifiers
 #if canImport(AGCamera)
 @testable import AGCamera
 #else
@@ -83,9 +85,14 @@ private final class PhotoBackend: AGPhotoCaptureBackend {
     let data: Data
     var fallbackConfigurations: [AGCameraConfiguration] = []
     var liveCalls = 0
+    var liveCapture: AGLivePhotoCapture?
     init(data: Data) { self.data = data }
     func capturePhoto() async throws -> Data { data }
-    func captureLivePhoto() async throws -> AGLivePhotoCapture { liveCalls += 1; throw CameraError.livePhotoUnavailable }
+    func captureLivePhoto() async throws -> AGLivePhotoCapture {
+        liveCalls += 1
+        if let liveCapture { return liveCapture }
+        throw CameraError.livePhotoUnavailable
+    }
     func configureFallbacks(_ configuration: AGCameraConfiguration) { fallbackConfigurations.append(configuration) }
 }
 
@@ -278,6 +285,51 @@ struct AGCoordinatorTests {
         #expect(order == ["image", "result"])
         #expect(hub.lastCaptureResult == result)
         #expect(coordinator.lastCapturedPhotoData == backend.data)
+    }
+
+    @Test(arguments: [false, true])
+    func landscapePhotoWorkflowDeliversMatchingImageDataAndUploadFile(live: Bool) async throws {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 48, height: 64), format: format).image { _ in }
+        let encoded = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(encoded, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, try #require(image.cgImage), [kCGImagePropertyOrientation: 6] as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+        let pairedURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mov")
+        try Data([1, 2, 3]).write(to: pairedURL)
+        defer { try? FileManager.default.removeItem(at: pairedURL) }
+        let backend = PhotoBackend(data: encoded as Data)
+        backend.liveCapture = AGLivePhotoCapture(photoData: encoded as Data, pairedVideoURL: pairedURL)
+        let config = AGCameraConfiguration(livePhotoMode: live ? .on : .off)
+        let log = AGCameraLog(enabled: false)
+        let hub = AGCameraEventHub(log: log)
+        let state = AGCameraCaptureState(configuration: config)
+        state.isLivePhotoAvailable = live
+        let coordinator = AGPhotoCaptureCoordinator(backend: backend, configuration: AGCameraConfigurationStore(config),
+            captureState: state, events: hub, log: log, microphoneAuthorized: { true })
+        var delivered: UIImage?
+        coordinator.onPhotoCapture = { delivered = $0 }
+        coordinator.onLivePhotoCapture = { delivered = UIImage(data: $0.photoData) }
+        let result = try await coordinator.captureSelectedResult()
+        defer { try? result.removeFiles() }
+        let display = try #require(delivered)
+        let uploaded = try Data(contentsOf: result.fileURL)
+        let pixels = try #require(UIImage(data: uploaded)?.cgImage)
+
+        #expect(display.size == CGSize(width: 64, height: 48))
+        #expect(display.imageOrientation == .up)
+        #expect(pixels.width == 64)
+        #expect(pixels.height == 48)
+        #expect(result.metadata.pixelWidth == 64)
+        #expect(result.metadata.pixelHeight == 48)
+        #expect(result.kind == (live ? .livePhoto : .photo))
+        if live {
+            #expect(coordinator.lastCapturedLivePhoto?.photoData == uploaded)
+            #expect(try Data(contentsOf: #require(result.pairedVideoURL)) == Data([1, 2, 3]))
+        } else {
+            #expect(coordinator.lastCapturedPhotoData == uploaded)
+            #expect(coordinator.capturedImage?.imageOrientation == .up)
+        }
     }
 
     @Test

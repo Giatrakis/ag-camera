@@ -222,7 +222,8 @@ private final class CameraSessionWorker: @unchecked Sendable {
                 videoFrameRate: !device.isAutoVideoFrameRateEnabled && seconds.isFinite && seconds > 0 ? 1 / seconds : nil,
                 automaticVideoFrameRate: device.isAutoVideoFrameRateEnabled,
                 zoomFactor: Double(device.videoZoomFactor * device.displayVideoZoomFactorMultiplier),
-                flashMode: flash, torchEnabled: device.torchMode == .on, photoFormat: format,
+                flashMode: flash, torchEnabled: device.torchMode == .on, torchLevel: device.torchLevel,
+                photoQualityPrioritization: storedPhotoOutput?.maxPhotoQualityPrioritization ?? .balanced, photoFormat: format,
                 lastCaptureMetadata: captureMetadata, livePhotoMode: livePhoto,
                 recordingAudioEnabled: audio, recordingWidth: output?.width, recordingHeight: output?.height, recordingCodec: output?.codec)
         }

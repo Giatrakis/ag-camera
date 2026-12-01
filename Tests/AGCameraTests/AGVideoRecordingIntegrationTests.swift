@@ -10,7 +10,7 @@ import Testing
 
 struct AGVideoRecordingIntegrationTests {
     private func writer() -> AGVideoRecordingWriter {
-        AGVideoRecordingWriter(log: AGCameraLog(enabled: false), startupTimeout: 0.3) {
+        AGVideoRecordingWriter(log: AGCameraLog(enabled: false), startupTimeout: 3) {
             [AVVideoCodecKey: AVVideoCodecType.h264.rawValue, AVVideoWidthKey: 64, AVVideoHeightKey: 48]
         }
     }

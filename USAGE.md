@@ -6,9 +6,18 @@ AGCamera is a SwiftUI package for iOS 18 and later. The current SDK exposes `AGC
 
 Add this repository as a Swift package dependency in Xcode, then link the `AGCamera` product to the host app. The package uses Swift 5 language mode and a Swift 6.0 or newer toolchain.
 
-The host app must define `NSCameraUsageDescription` for preview and capture. Video recording and Live Photos include audio, so apps using either feature must also define `NSMicrophoneUsageDescription`. Define `NSPhotoLibraryAddUsageDescription` when saving media to Photos. These keys belong in the host app's Info.plist, not in the Swift package.
+The host app must define `NSCameraUsageDescription` for preview and capture. Video defaults to required audio. Define `NSMicrophoneUsageDescription` for required/optional video audio or Live Photos; disabled video audio does not request microphone access. Define `NSPhotoLibraryAddUsageDescription` when saving media to Photos. These keys belong in the host app's Info.plist, not in the Swift package.
 
-## Ready-to-use view
+## Recommended integration path
+
+Start with the three complete, public-only examples in [Examples/Integration](Examples/Integration/README.md).
+Use `.onCapture` / `AGCaptureResult` for uploads and persistence, and let the host app own
+file cleanup. Read [API_CONTRACT.md](Documentation/API_CONTRACT.md) for shared fallback policy,
+requested/applied settings, throwing versus compatibility setters, and allowed mutation timing.
+
+The convenience APIs below remain available for image/Data/URL consumers; they are not removed.
+
+## Image and URL convenience integration
 
 ```swift
 import AGCamera
@@ -182,6 +191,16 @@ Configure an `AVCaptureVideoDataOutput` and its sample buffer delegate before ca
 
 ## Capture results and saving
 
+Photo orientation follows the device's physical orientation at shutter time, including in an app
+whose interface is locked to portrait. Landscape captures stay landscape; portrait captures stay
+portrait. Processing applies EXIF rotation/mirroring to the pixels before delivering `UIImage`,
+encoded `Data`, or an `AGCaptureResult` file, so an upload receiver does not have to infer rotation
+from EXIF. The still resource of a Live Photo follows the same processing path. Aspect crops use
+the oriented dimensions; a square selection remains square. Display with `.scaledToFit()` and
+upload the returned bytes/file directly; do not rotate again based on the interface orientation.
+If automatic processing fallback returns the original photo after a crop/encoder failure, its
+original EXIF orientation is retained and `onFallback` reports that substitution.
+
 `capturePhoto()` always returns encoded still-image `Data` in the selected photo format. `AGPhotoFormat.fileExtension(for:)` reads the actual encoded type from those bytes, including when the format is automatic. `captureSelectedPhoto()` uses the current Live Photo mode and returns `.still(Data)` or `.live(AGLivePhotoCapture)`. `captureLivePhoto()` explicitly returns a still image and paired movie when the mode is On or Auto and Live capture is available. `AGLivePhotoCapture.photoFileExtension` identifies the still resource type for file-based previews. `startVideoRecording()` returns the temporary movie URL after recording starts. `stopVideoRecording()` returns the completed movie URL. These capture methods are asynchronous and throwing.
 
 ```swift
@@ -205,6 +224,20 @@ Live Photo mode defaults to Off. The built-in photo button uses Off, On, or Auto
 Video and audio sample outputs and the microphone input are prepared when recording first starts, so the first recording can take longer to begin than later recordings. `switchCamera()` can be called while recording. Audio remains in the same movie file; video may briefly hold the last frame while the camera input changes. Recording does not stop or create separate clips during a switch. Microphone gaps during a switch are filled with silence to preserve audio/video timing. The movie currently stores uncompressed PCM audio, which can increase file size compared with AAC.
 
 With the `.photo` session preset, AVFoundation may deliver preview-sized video sample buffers. Use an explicit video preset such as `.hd1920x1080` when the recorded resolution matters.
+
+## Requested and effective configuration
+
+`AGCameraFallback` is the shared general policy; `AGFocusModeFallback` remains a compatibility
+alias. Session presets keep their ordered-list policy. `camera.requestedConfiguration` preserves
+the requested/default preferences, while `camera.appliedSettings` reports effective hardware
+settings. Automatic startup normalization no longer rewrites the request.
+
+Use `try camera.configure(configuration)` before setup. After setup, use runtime setters rather
+than assigning the legacy writable `configuration` property. Checked throwing forms are available
+for `updateFlashMode`, `updatePhotoQualityPrioritization`, and `updateVideoStabilizationMode`;
+the older nonthrowing `set...` forms remain notification-based compatibility wrappers. Consult the
+[mutation timing table](Documentation/API_CONTRACT.md#runtime-mutation-and-failure-handling) before
+changing session presets, frame rate, quality, or stabilization during a capture.
 
 ## Camera controls
 
@@ -404,6 +437,8 @@ AGCameraView(manager: camera)
             break
         case .failed(let error):
             print(error.localizedDescription)
+        @unknown default:
+            break
         }
     }
 ```

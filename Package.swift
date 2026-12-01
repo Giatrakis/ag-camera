@@ -21,6 +21,14 @@ let package = Package(
                 .swiftLanguageMode(.v5)
             ]
         ),
+        // A consumer fixture: imports the public product, never @testable.
+        .target(
+            name: "AGCameraExamples",
+            dependencies: ["AGCamera"],
+            path: "Examples/Integration",
+            exclude: ["README.md"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
         .testTarget(
             name: "AGCameraTests",
             dependencies: ["AGCamera"],

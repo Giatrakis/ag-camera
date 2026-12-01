@@ -1,0 +1,3227 @@
+{
+  "formatVersion": 1,
+  "module": "AGCamera",
+  "target": "arm64-apple-ios18.0-simulator",
+  "symbols": [
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV",
+      "path": "AGCameraCapabilities",
+      "kind": "swift.struct",
+      "declaration": "struct AGCameraCapabilities"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV13supportsFlashSbvp",
+      "path": "AGCameraCapabilities.supportsFlash",
+      "kind": "swift.property",
+      "declaration": "let supportsFlash: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV13supportsTorchSbvp",
+      "path": "AGCameraCapabilities.supportsTorch",
+      "kind": "swift.property",
+      "declaration": "let supportsTorch: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV17supportsLivePhotoSbvp",
+      "path": "AGCameraCapabilities.supportsLivePhoto",
+      "kind": "swift.property",
+      "declaration": "let supportsLivePhoto: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV18supportsFocusPointSbvp",
+      "path": "AGCameraCapabilities.supportsFocusPoint",
+      "kind": "swift.property",
+      "declaration": "let supportsFocusPoint: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV19supportsManualFocusSbvp",
+      "path": "AGCameraCapabilities.supportsManualFocus",
+      "kind": "swift.property",
+      "declaration": "let supportsManualFocus: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV20supportedPhotoCodecsSaySo16AVVideoCodecTypeaGvp",
+      "path": "AGCameraCapabilities.supportedPhotoCodecs",
+      "kind": "swift.property",
+      "declaration": "let supportedPhotoCodecs: [AVVideoCodecType]"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV21supportedPhotoFormatsSayAA13AGPhotoFormatOGvp",
+      "path": "AGCameraCapabilities.supportedPhotoFormats",
+      "kind": "swift.property",
+      "declaration": "let supportedPhotoFormats: [AGPhotoFormat]"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV21supportsExposurePointSbvp",
+      "path": "AGCameraCapabilities.supportsExposurePoint",
+      "kind": "swift.property",
+      "declaration": "let supportsExposurePoint: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV22supportsCustomExposureSbvp",
+      "path": "AGCameraCapabilities.supportsCustomExposure",
+      "kind": "swift.property",
+      "declaration": "let supportsCustomExposure: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV23supportedPhotoFileTypesSaySo10AVFileTypeaGvp",
+      "path": "AGCameraCapabilities.supportedPhotoFileTypes",
+      "kind": "swift.property",
+      "declaration": "let supportedPhotoFileTypes: [AVFileType]"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV23supportedSessionPresetsSaySo09AVCaptureD6PresetaGvp",
+      "path": "AGCameraCapabilities.supportedSessionPresets",
+      "kind": "swift.property",
+      "declaration": "let supportedSessionPresets: [AVCaptureSession.Preset]"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV24supportsWhiteBalanceLockSbvp",
+      "path": "AGCameraCapabilities.supportsWhiteBalanceLock",
+      "kind": "swift.property",
+      "declaration": "let supportsWhiteBalanceLock: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A12CapabilitiesV8positionSo23AVCaptureDevicePositionVvp",
+      "path": "AGCameraCapabilities.position",
+      "kind": "swift.property",
+      "declaration": "let position: AVCaptureDevice.Position"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV",
+      "path": "AGCameraConfiguration",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGCameraConfiguration"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV10torchLevelSfvp",
+      "path": "AGCameraConfiguration.torchLevel",
+      "kind": "swift.property",
+      "declaration": "@MainActor var torchLevel: Float"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV10videoCodecSo07AVVideoD4TypeaSgvp",
+      "path": "AGCameraConfiguration.videoCodec",
+      "kind": "swift.property",
+      "declaration": "@MainActor var videoCodec: AVVideoCodecType?"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV11photoFormatAA07AGPhotoD0Ovp",
+      "path": "AGCameraConfiguration.photoFormat",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoFormat: AGPhotoFormat"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV12videoGravitySo012AVLayerVideoD0avp",
+      "path": "AGCameraConfiguration.videoGravity",
+      "kind": "swift.property",
+      "declaration": "@MainActor var videoGravity: AVLayerVideoGravity"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV13enableLoggingSbvp",
+      "path": "AGCameraConfiguration.enableLogging",
+      "kind": "swift.property",
+      "declaration": "@MainActor var enableLogging: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV13livePhotoModeAA06AGLivedE0Ovp",
+      "path": "AGCameraConfiguration.livePhotoMode",
+      "kind": "swift.property",
+      "declaration": "@MainActor var livePhotoMode: AGLivePhotoMode"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV13sessionPresetSo016AVCaptureSessionD0avp",
+      "path": "AGCameraConfiguration.sessionPreset",
+      "kind": "swift.property",
+      "declaration": "@MainActor var sessionPreset: AVCaptureSession.Preset"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV14fallbackPolicy3forAA0A8FallbackOAA0A7SettingO_tF",
+      "path": "AGCameraConfiguration.fallbackPolicy(for:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func fallbackPolicy(for setting: AGCameraSetting) -> AGCameraFallback"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV14focusIndicator7SwiftUI7AnyViewVvp",
+      "path": "AGCameraConfiguration.focusIndicator",
+      "kind": "swift.property",
+      "declaration": "@MainActor var focusIndicator: AnyView"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV14recordingAudioAA011AGRecordingD6PolicyOvp",
+      "path": "AGCameraConfiguration.recordingAudio",
+      "kind": "swift.property",
+      "declaration": "@MainActor var recordingAudio: AGRecordingAudioPolicy"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV14videoFrameRates5Int32Vvp",
+      "path": "AGCameraConfiguration.videoFrameRate",
+      "kind": "swift.property",
+      "declaration": "@MainActor var videoFrameRate: Int32"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV15recordingLimitsAA011AGRecordingD0Vvp",
+      "path": "AGCameraConfiguration.recordingLimits",
+      "kind": "swift.property",
+      "declaration": "@MainActor var recordingLimits: AGRecordingLimits"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV16defaultFlashModeSo09AVCapturedE0Vvp",
+      "path": "AGCameraConfiguration.defaultFlashMode",
+      "kind": "swift.property",
+      "declaration": "@MainActor var defaultFlashMode: AVCaptureDevice.FlashMode"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV16defaultFocusModeSo09AVCapturedE0Vvp",
+      "path": "AGCameraConfiguration.defaultFocusMode",
+      "kind": "swift.property",
+      "declaration": "@MainActor var defaultFocusMode: AVCaptureDevice.FocusMode"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV16defaultZoomScale14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraConfiguration.defaultZoomScale",
+      "kind": "swift.property",
+      "declaration": "@MainActor var defaultZoomScale: CGFloat"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV16enableTapToFocusSbvp",
+      "path": "AGCameraConfiguration.enableTapToFocus",
+      "kind": "swift.property",
+      "declaration": "@MainActor var enableTapToFocus: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV16photoAspectRatioAA07AGPhotodE0Ovp",
+      "path": "AGCameraConfiguration.photoAspectRatio",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoAspectRatio: AGPhotoAspectRatio"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17errorPresentation14recordingAudio0E6Limits8fallback0H9Overrides17handlePermissions19showDefaultControls16enableTapToFocus03tapqR8Behavior4grid12videoGravity14focusIndicator21defaultCameraPosition0Z9FlashMode0Z9ZoomScale18maxFrontZoomFactor17maxBackZoomFactor17mirrorFrontCamera10torchLevel0zR4Mode0X12ModeFallback0Z12ExposureMode26photoQualityPrioritization11photoFormat16photoAspectRatio13livePhotoMode13sessionPreset21sessionPresetFallback0V9FrameRate0V5Codec0O7LoggingAcA0a5ErrorD0O_AA011AGRecordingF6PolicyOAA011AGRecordingG0VAA0A8FallbackOSDyAA0A7SettingOA14_GS3bAA05AGTapqrT0OAA0A4GridOSo012AVLayerVideoW0axSo23AVCaptureDevicePositionVSo18AVCaptureFlashModeV14CoreFoundation7CGFloatVA30_A30_SbSfSo09AVCaptureR4ModeVA14_So21AVCaptureExposureModeVSo35AVCapturePhotoQualityPrioritizationVAA13AGPhotoFormatOAA18AGPhotoAspectRatioOAA15AGLivePhotoModeOSo22AVCaptureSessionPresetaAA23AGSessionPresetFallbackOs5Int32VSo16AVVideoCodecTypeaSgSbtc7SwiftUI4ViewRzlufc",
+      "path": "AGCameraConfiguration.init(errorPresentation:recordingAudio:recordingLimits:fallback:fallbackOverrides:handlePermissions:showDefaultControls:enableTapToFocus:tapToFocusBehavior:grid:videoGravity:focusIndicator:defaultCameraPosition:defaultFlashMode:defaultZoomScale:maxFrontZoomFactor:maxBackZoomFactor:mirrorFrontCamera:torchLevel:defaultFocusMode:focusModeFallback:defaultExposureMode:photoQualityPrioritization:photoFormat:photoAspectRatio:livePhotoMode:sessionPreset:sessionPresetFallback:videoFrameRate:videoCodec:enableLogging:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(errorPresentation: AGCameraErrorPresentation = .alert, recordingAudio: AGRecordingAudioPolicy = .required, recordingLimits: AGRecordingLimits = .init(), fallback: AGCameraFallback = .automatic, fallbackOverrides: [AGCameraSetting : AGCameraFallback] = [:], handlePermissions: Bool = true, showDefaultControls: Bool = true, enableTapToFocus: Bool = true, tapToFocusBehavior: AGTapToFocusBehavior = .focusAndExposure, grid: AGCameraGrid = .none, videoGravity: AVLayerVideoGravity = .resizeAspectFill, focusIndicator: some View = AGFocusIndicatorView(), defaultCameraPosition: AVCaptureDevice.Position = .back, defaultFlashMode: AVCaptureDevice.FlashMode = .off, defaultZoomScale: CGFloat = 1.0, maxFrontZoomFactor: CGFloat = 3.0, maxBackZoomFactor: CGFloat = 40.0, mirrorFrontCamera: Bool = true, torchLevel: Float = 1.0, defaultFocusMode: AVCaptureDevice.FocusMode = .continuousAutoFocus, focusModeFallback: AGCameraFallback = .automatic, defaultExposureMode: AVCaptureDevice.ExposureMode = .continuousAutoExposure, photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization = .quality, photoFormat: AGPhotoFormat = .automatic, photoAspectRatio: AGPhotoAspectRatio = .fourThree, livePhotoMode: AGLivePhotoMode = .off, sessionPreset: AVCaptureSession.Preset = .photo, sessionPresetFallback: AGSessionPresetFallback = .automatic, videoFrameRate: Int32 = 30, videoCodec: AVVideoCodecType? = nil, enableLogging: Bool = true)"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17errorPresentationAA0a5ErrorD0Ovp",
+      "path": "AGCameraConfiguration.errorPresentation",
+      "kind": "swift.property",
+      "declaration": "@MainActor var errorPresentation: AGCameraErrorPresentation"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17fallbackOverridesSDyAA0A7SettingOAA0A8FallbackOGvp",
+      "path": "AGCameraConfiguration.fallbackOverrides",
+      "kind": "swift.property",
+      "declaration": "@MainActor var fallbackOverrides: [AGCameraSetting : AGCameraFallback]"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17focusModeFallbackAA0aE0Ovp",
+      "path": "AGCameraConfiguration.focusModeFallback",
+      "kind": "swift.property",
+      "declaration": "@MainActor var focusModeFallback: AGCameraFallback"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17handlePermissionsSbvp",
+      "path": "AGCameraConfiguration.handlePermissions",
+      "kind": "swift.property",
+      "declaration": "@MainActor var handlePermissions: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17maxBackZoomFactor14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraConfiguration.maxBackZoomFactor",
+      "kind": "swift.property",
+      "declaration": "@MainActor var maxBackZoomFactor: CGFloat"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV17mirrorFrontCameraSbvp",
+      "path": "AGCameraConfiguration.mirrorFrontCamera",
+      "kind": "swift.property",
+      "declaration": "@MainActor var mirrorFrontCamera: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV18maxFrontZoomFactor14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraConfiguration.maxFrontZoomFactor",
+      "kind": "swift.property",
+      "declaration": "@MainActor var maxFrontZoomFactor: CGFloat"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV18tapToFocusBehaviorAA05AGTapdeF0Ovp",
+      "path": "AGCameraConfiguration.tapToFocusBehavior",
+      "kind": "swift.property",
+      "declaration": "@MainActor var tapToFocusBehavior: AGTapToFocusBehavior"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV19defaultExposureModeSo09AVCapturedE0Vvp",
+      "path": "AGCameraConfiguration.defaultExposureMode",
+      "kind": "swift.property",
+      "declaration": "@MainActor var defaultExposureMode: AVCaptureDevice.ExposureMode"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV19showDefaultControlsSbvp",
+      "path": "AGCameraConfiguration.showDefaultControls",
+      "kind": "swift.property",
+      "declaration": "@MainActor var showDefaultControls: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV21defaultCameraPositionSo015AVCaptureDeviceE0Vvp",
+      "path": "AGCameraConfiguration.defaultCameraPosition",
+      "kind": "swift.property",
+      "declaration": "@MainActor var defaultCameraPosition: AVCaptureDevice.Position"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV21sessionPresetFallbackAA09AGSessiondE0Ovp",
+      "path": "AGCameraConfiguration.sessionPresetFallback",
+      "kind": "swift.property",
+      "declaration": "@MainActor var sessionPresetFallback: AGSessionPresetFallback"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV26photoQualityPrioritizationSo014AVCapturePhotodE0Vvp",
+      "path": "AGCameraConfiguration.photoQualityPrioritization",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV4gridAA0A4GridOvp",
+      "path": "AGCameraConfiguration.grid",
+      "kind": "swift.property",
+      "declaration": "@MainActor var grid: AGCameraGrid"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV7defaultACvpZ",
+      "path": "AGCameraConfiguration.default",
+      "kind": "swift.type.property",
+      "declaration": "@MainActor static let `default`: AGCameraConfiguration"
+    },
+    {
+      "id": "s:8AGCamera0A13ConfigurationV8fallbackAA0A8FallbackOvp",
+      "path": "AGCameraConfiguration.fallback",
+      "kind": "swift.property",
+      "declaration": "@MainActor var fallback: AGCameraFallback"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV",
+      "path": "AGCameraFallbackEvent",
+      "kind": "swift.struct",
+      "declaration": "struct AGCameraFallbackEvent"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV12appliedValueSSvp",
+      "path": "AGCameraFallbackEvent.appliedValue",
+      "kind": "swift.property",
+      "declaration": "let appliedValue: String"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV14requestedValueSSvp",
+      "path": "AGCameraFallbackEvent.requestedValue",
+      "kind": "swift.property",
+      "declaration": "let requestedValue: String"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV2id10Foundation4UUIDVvp",
+      "path": "AGCameraFallbackEvent.id",
+      "kind": "swift.property",
+      "declaration": "let id: UUID"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV6reasonSSvp",
+      "path": "AGCameraFallbackEvent.reason",
+      "kind": "swift.property",
+      "declaration": "let reason: String"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV7settingSSvp",
+      "path": "AGCameraFallbackEvent.setting",
+      "kind": "swift.property",
+      "declaration": "let setting: String"
+    },
+    {
+      "id": "s:8AGCamera0A13FallbackEventV9timestamp10Foundation4DateVvp",
+      "path": "AGCameraFallbackEvent.timestamp",
+      "kind": "swift.property",
+      "declaration": "let timestamp: Date"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV",
+      "path": "AGCameraAppliedSettings",
+      "kind": "swift.struct",
+      "declaration": "struct AGCameraAppliedSettings"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV10torchLevelSfvp",
+      "path": "AGCameraAppliedSettings.torchLevel",
+      "kind": "swift.property",
+      "declaration": "let torchLevel: Float"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV10zoomFactorSdvp",
+      "path": "AGCameraAppliedSettings.zoomFactor",
+      "kind": "swift.property",
+      "declaration": "let zoomFactor: Double"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV11photoFormatAA07AGPhotoE0Ovp",
+      "path": "AGCameraAppliedSettings.photoFormat",
+      "kind": "swift.property",
+      "declaration": "let photoFormat: AGPhotoFormat"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV12exposureModeSo017AVCaptureExposureE0Vvp",
+      "path": "AGCameraAppliedSettings.exposureMode",
+      "kind": "swift.property",
+      "declaration": "let exposureMode: AVCaptureDevice.ExposureMode"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV12torchEnabledSbvp",
+      "path": "AGCameraAppliedSettings.torchEnabled",
+      "kind": "swift.property",
+      "declaration": "let torchEnabled: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV13livePhotoModeAA06AGLiveeF0Ovp",
+      "path": "AGCameraAppliedSettings.livePhotoMode",
+      "kind": "swift.property",
+      "declaration": "let livePhotoMode: AGLivePhotoMode"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV13sessionPresetSo016AVCaptureSessionE0avp",
+      "path": "AGCameraAppliedSettings.sessionPreset",
+      "kind": "swift.property",
+      "declaration": "let sessionPreset: AVCaptureSession.Preset"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV14cameraPositionSo015AVCaptureDeviceE0Vvp",
+      "path": "AGCameraAppliedSettings.cameraPosition",
+      "kind": "swift.property",
+      "declaration": "let cameraPosition: AVCaptureDevice.Position"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV14recordingCodecSSSgvp",
+      "path": "AGCameraAppliedSettings.recordingCodec",
+      "kind": "swift.property",
+      "declaration": "let recordingCodec: String?"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV14recordingWidthSiSgvp",
+      "path": "AGCameraAppliedSettings.recordingWidth",
+      "kind": "swift.property",
+      "declaration": "let recordingWidth: Int?"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV14videoFrameRateSdSgvp",
+      "path": "AGCameraAppliedSettings.videoFrameRate",
+      "kind": "swift.property",
+      "declaration": "let videoFrameRate: Double?"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV15recordingHeightSiSgvp",
+      "path": "AGCameraAppliedSettings.recordingHeight",
+      "kind": "swift.property",
+      "declaration": "let recordingHeight: Int?"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV19lastCaptureMetadataAA09AGCaptureF0VSgvp",
+      "path": "AGCameraAppliedSettings.lastCaptureMetadata",
+      "kind": "swift.property",
+      "declaration": "let lastCaptureMetadata: AGCaptureMetadata?"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV21recordingAudioEnabledSbvp",
+      "path": "AGCameraAppliedSettings.recordingAudioEnabled",
+      "kind": "swift.property",
+      "declaration": "let recordingAudioEnabled: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV23automaticVideoFrameRateSbvp",
+      "path": "AGCameraAppliedSettings.automaticVideoFrameRate",
+      "kind": "swift.property",
+      "declaration": "let automaticVideoFrameRate: Bool"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV26photoQualityPrioritizationSo014AVCapturePhotoeF0Vvp",
+      "path": "AGCameraAppliedSettings.photoQualityPrioritization",
+      "kind": "swift.property",
+      "declaration": "let photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV9flashModeSo014AVCaptureFlashE0Vvp",
+      "path": "AGCameraAppliedSettings.flashMode",
+      "kind": "swift.property",
+      "declaration": "let flashMode: AVCaptureDevice.FlashMode"
+    },
+    {
+      "id": "s:8AGCamera0A15AppliedSettingsV9focusModeSo014AVCaptureFocusE0Vvp",
+      "path": "AGCameraAppliedSettings.focusMode",
+      "kind": "swift.property",
+      "declaration": "let focusMode: AVCaptureDevice.FocusMode"
+    },
+    {
+      "id": "s:8AGCamera0A17ErrorPresentationO",
+      "path": "AGCameraErrorPresentation",
+      "kind": "swift.enum",
+      "declaration": "enum AGCameraErrorPresentation"
+    },
+    {
+      "id": "s:8AGCamera0A17ErrorPresentationO12callbackOnlyyA2CmF",
+      "path": "AGCameraErrorPresentation.callbackOnly",
+      "kind": "swift.enum.case",
+      "declaration": "case callbackOnly"
+    },
+    {
+      "id": "s:8AGCamera0A17ErrorPresentationO5alertyA2CmF",
+      "path": "AGCameraErrorPresentation.alert",
+      "kind": "swift.enum.case",
+      "declaration": "case alert"
+    },
+    {
+      "id": "s:8AGCamera0A4GridO",
+      "path": "AGCameraGrid",
+      "kind": "swift.enum",
+      "declaration": "enum AGCameraGrid"
+    },
+    {
+      "id": "s:8AGCamera0A4GridO4noneyA2CmF",
+      "path": "AGCameraGrid.none",
+      "kind": "swift.enum.case",
+      "declaration": "case none"
+    },
+    {
+      "id": "s:8AGCamera0A4GridO7rule3x3yA2CmF",
+      "path": "AGCameraGrid.rule3x3",
+      "kind": "swift.enum.case",
+      "declaration": "case rule3x3"
+    },
+    {
+      "id": "s:8AGCamera0A4GridO9square4x4yA2CmF",
+      "path": "AGCameraGrid.square4x4",
+      "kind": "swift.enum.case",
+      "declaration": "case square4x4"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV",
+      "path": "AGCameraView",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV10onFallbackyACyAA0aD5EventVcF",
+      "path": "AGCameraView.onFallback(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onFallback(_ action: @escaping (AGCameraFallbackEvent) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV10torchLevel_8fallbackACSf_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.torchLevel(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func torchLevel(_ level: Float, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV10videoCodec_8fallbackACSo07AVVideoD4TypeaSg_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.videoCodec(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func videoCodec(_ codec: AVVideoCodecType?, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV11photoFormat_8fallbackAcA07AGPhotoD0O_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.photoFormat(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func photoFormat(_ format: AGPhotoFormat, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV12exposureBiasyAC7SwiftUI7BindingVySfGF",
+      "path": "AGCameraView.exposureBias(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func exposureBias(_ value: Binding<Float>) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV12onGalleryTapyACyycF",
+      "path": "AGCameraView.onGalleryTap(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onGalleryTap(_ action: @escaping () -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV12photoQuality_8fallbackACSo014AVCapturePhotoD14PrioritizationV_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.photoQuality(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func photoQuality(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV12videoGravityyACSo012AVLayerVideoD0aF",
+      "path": "AGCameraView.videoGravity(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func videoGravity(_ gravity: AVLayerVideoGravity) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV13enableLoggingyACSbF",
+      "path": "AGCameraView.enableLogging(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func enableLogging(_ enabled: Bool) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV13livePhotoMode_8fallbackAcA06AGLivedE0O_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.livePhotoMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func livePhotoMode(_ mode: AGLivePhotoMode, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV13onZoomChangedyACy14CoreFoundation7CGFloatVcF",
+      "path": "AGCameraView.onZoomChanged(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onZoomChanged(_ action: @escaping (CGFloat) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV13sessionPreset_8fallbackACSo016AVCaptureSessionD0a_AA09AGSessionD8FallbackOSgtF",
+      "path": "AGCameraView.sessionPreset(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func sessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV14focusIndicatoryACx7SwiftUI0B0RzlF",
+      "path": "AGCameraView.focusIndicator(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func focusIndicator<V>(_ indicator: V) -> AGCameraView where V : View"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV14onPhotoCaptureyACySo7UIImageCcF",
+      "path": "AGCameraView.onPhotoCapture(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onPhotoCapture(_ action: @escaping (UIImage) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV14onVideoStartedyACy10Foundation3URLVcF",
+      "path": "AGCameraView.onVideoStarted(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onVideoStarted(_ action: @escaping (URL) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV14onVideoStoppedyACy10Foundation3URLVcF",
+      "path": "AGCameraView.onVideoStopped(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onVideoStopped(_ action: @escaping (URL) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV14recordingAudioyAcA011AGRecordingD6PolicyOF",
+      "path": "AGCameraView.recordingAudio(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func recordingAudio(_ policy: AGRecordingAudioPolicy) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV14videoFrameRate_8fallbackACs5Int32V_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.videoFrameRate(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func videoFrameRate(_ fps: Int32, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV15recordingLimitsyAcA011AGRecordingD0VF",
+      "path": "AGCameraView.recordingLimits(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func recordingLimits(_ limits: AGRecordingLimits) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV16defaultFlashMode_8fallbackACSo09AVCapturedE0V_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.defaultFlashMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func defaultFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV16defaultFocusMode_8fallbackACSo09AVCapturedE0V_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.defaultFocusMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func defaultFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV16defaultZoomScale_8fallbackAC14CoreFoundation7CGFloatV_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.defaultZoomScale(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func defaultZoomScale(_ scale: CGFloat, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV16enableTapToFocus_8fallbackACSb_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.enableTapToFocus(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func enableTapToFocus(_ enabled: Bool, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV16galleryThumbnailyACSo7UIImageCSgF",
+      "path": "AGCameraView.galleryThumbnail(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func galleryThumbnail(_ image: UIImage?) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV16photoAspectRatio_8fallbackAcA07AGPhotodE0O_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.photoAspectRatio(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func photoAspectRatio(_ ratio: AGPhotoAspectRatio, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV17errorPresentationyAcA0a5ErrorD0OF",
+      "path": "AGCameraView.errorPresentation(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func errorPresentation(_ presentation: AGCameraErrorPresentation) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV17handlePermissionsyACSbF",
+      "path": "AGCameraView.handlePermissions(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func handlePermissions(_ enabled: Bool) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV17maxBackZoomFactor_8fallbackAC14CoreFoundation7CGFloatV_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.maxBackZoomFactor(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func maxBackZoomFactor(_ factor: CGFloat, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV17mirrorFrontCamera_8fallbackACSb_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.mirrorFrontCamera(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func mirrorFrontCamera(_ enabled: Bool, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV17onMoreControlsTapyACyycF",
+      "path": "AGCameraView.onMoreControlsTap(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onMoreControlsTap(_ action: @escaping () -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV18maxFrontZoomFactor_8fallbackAC14CoreFoundation7CGFloatV_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.maxFrontZoomFactor(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func maxFrontZoomFactor(_ factor: CGFloat, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV18onFlashModeChangedyACySo09AVCapturedE0VcF",
+      "path": "AGCameraView.onFlashModeChanged(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onFlashModeChanged(_ action: @escaping (AVCaptureDevice.FlashMode) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV18onLivePhotoCaptureyACyAA06AGLiveeF0VcF",
+      "path": "AGCameraView.onLivePhotoCapture(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onLivePhotoCapture(_ action: @escaping (AGLivePhotoCapture) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV18onStyleControlsTapyACyycF",
+      "path": "AGCameraView.onStyleControlsTap(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onStyleControlsTap(_ action: @escaping () -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV18tapToFocusBehavior_8fallbackAcA05AGTapdeF0O_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.tapToFocusBehavior(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func tapToFocusBehavior(_ behavior: AGTapToFocusBehavior, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV19defaultExposureMode_8fallbackACSo09AVCapturedE0V_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.defaultExposureMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func defaultExposureMode(_ mode: AVCaptureDevice.ExposureMode, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV19showDefaultControlsyACSbF",
+      "path": "AGCameraView.showDefaultControls(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func showDefaultControls(_ show: Bool) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV21defaultCameraPosition_8fallbackACSo015AVCaptureDeviceE0V_AA0A8FallbackOSgtF",
+      "path": "AGCameraView.defaultCameraPosition(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func defaultCameraPosition(_ position: AVCaptureDevice.Position, fallback: AGCameraFallback? = nil) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV21onRecordingCompletionyACyAA011AGRecordingE0OcF",
+      "path": "AGCameraView.onRecordingCompletion(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onRecordingCompletion(_ action: @escaping (AGRecordingCompletion) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV23onCameraPositionChangedyACySo015AVCaptureDeviceE0VcF",
+      "path": "AGCameraView.onCameraPositionChanged(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onCameraPositionChanged(_ action: @escaping (AVCaptureDevice.Position) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV4bodyQrvp",
+      "path": "AGCameraView.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV4gridyAcA0A4GridOF",
+      "path": "AGCameraView.grid(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func grid(_ grid: AGCameraGrid) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV7managerAcA0A7ManagerC_tcfc",
+      "path": "AGCameraView.init(manager:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(manager: AGCameraManager)"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV7onErroryACyAA06CameraD0OcF",
+      "path": "AGCameraView.onError(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onError(_ action: @escaping (CameraError) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV8fallbackyAcA0A8FallbackOF",
+      "path": "AGCameraView.fallback(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func fallback(_ policy: AGCameraFallback) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A4ViewV9onCaptureyACyAA15AGCaptureResultVcF",
+      "path": "AGCameraView.onCapture(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func onCapture(_ action: @escaping (AGCaptureResult) -> Void) -> AGCameraView"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC010permissionB0AA012AGPermissionB0Cvp",
+      "path": "AGCameraManager.permissionManager",
+      "kind": "swift.property",
+      "declaration": "@MainActor let permissionManager: AGPermissionManager"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC10closeTorchyyYaKF",
+      "path": "AGCameraManager.closeTorch()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func closeTorch() async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC10onFallbackyAA0aD5EventVcSgvp",
+      "path": "AGCameraManager.onFallback",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onFallback: ((AGCameraFallbackEvent) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC10outputTypeAA08AGOutputD0Ovp",
+      "path": "AGCameraManager.outputType",
+      "kind": "swift.property",
+      "declaration": "@MainActor var outputType: AGOutputType { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC11isRecordingSbvp",
+      "path": "AGCameraManager.isRecording",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isRecording: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC11photoFormatAA07AGPhotoD0Ovp",
+      "path": "AGCameraManager.photoFormat",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoFormat: AGPhotoFormat { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC11setExposure2at8fallbackySo7CGPointV_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setExposure(at:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setExposure(at point: CGPoint, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC11stopSessionyyF",
+      "path": "AGCameraManager.stopSession()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func stopSession()"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC11toggleFlashyyF",
+      "path": "AGCameraManager.toggleFlash()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func toggleFlash()"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC11toggleTorchyyYaKF",
+      "path": "AGCameraManager.toggleTorch()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func toggleTorch() async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12capabilitiesAA0A12CapabilitiesVSgvp",
+      "path": "AGCameraManager.capabilities",
+      "kind": "swift.property",
+      "declaration": "@MainActor var capabilities: AGCameraCapabilities? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12capturePhoto10Foundation4DataVyYaKF",
+      "path": "AGCameraManager.capturePhoto()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func capturePhoto() async throws -> Data"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12flipRotationSdvp",
+      "path": "AGCameraManager.flipRotation",
+      "kind": "swift.property",
+      "declaration": "@MainActor var flipRotation: Double { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12lastFallbackAA0aD5EventVSgvp",
+      "path": "AGCameraManager.lastFallback",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastFallback: AGCameraFallbackEvent? { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12lastVideoURL10Foundation0E0VSgvp",
+      "path": "AGCameraManager.lastVideoURL",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastVideoURL: URL? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12setFlashMode_8fallbackySo09AVCapturedE0V_AA0A8FallbackOSgtF",
+      "path": "AGCameraManager.setFlashMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12setFocusMode_8fallbackySo09AVCapturedE0V_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setFocusMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12setFrameRate3fps8fallbackys5Int32V_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setFrameRate(fps:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setFrameRate(fps: Int32, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12setupSessionyyYaKF",
+      "path": "AGCameraManager.setupSession()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setupSession() async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12startSessionyyF",
+      "path": "AGCameraManager.startSession()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func startSession()"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC12switchCamera8animated8fallbackySb_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.switchCamera(animated:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func switchCamera(animated: Bool = true, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13capturedImageSo7UIImageCSgvp",
+      "path": "AGCameraManager.capturedImage",
+      "kind": "swift.property",
+      "declaration": "@MainActor var capturedImage: UIImage? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13configurationAA0A13ConfigurationVvp",
+      "path": "AGCameraManager.configuration",
+      "kind": "swift.property",
+      "declaration": "@MainActor var configuration: AGCameraConfiguration { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13configurationAcA0A13ConfigurationVSg_tcfc",
+      "path": "AGCameraManager.init(configuration:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(configuration suppliedConfiguration: AGCameraConfiguration? = nil)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13flashIconNameSSvp",
+      "path": "AGCameraManager.flashIconName",
+      "kind": "swift.property",
+      "declaration": "@MainActor var flashIconName: String { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13livePhotoModeAA06AGLivedE0Ovp",
+      "path": "AGCameraManager.livePhotoMode",
+      "kind": "swift.property",
+      "declaration": "@MainActor var livePhotoMode: AGLivePhotoMode { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13maxZoomFactor14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraManager.maxZoomFactor",
+      "kind": "swift.property",
+      "declaration": "@MainActor var maxZoomFactor: CGFloat { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13minZoomFactor14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraManager.minZoomFactor",
+      "kind": "swift.property",
+      "declaration": "@MainActor var minZoomFactor: CGFloat { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13onZoomChangedy14CoreFoundation7CGFloatVcSgvp",
+      "path": "AGCameraManager.onZoomChanged",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onZoomChanged: ((CGFloat) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13setOutputTypeyyAA08AGOutputE0OF",
+      "path": "AGCameraManager.setOutputType(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setOutputType(_ type: AGOutputType)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC13setVideoCodec_8fallbackySo07AVVideoE4TypeaSg_AA0A8FallbackOSgtF",
+      "path": "AGCameraManager.setVideoCodec(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setVideoCodec(_ codec: AVVideoCodecType?, fallback: AGCameraFallback? = nil)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC14lastZoomFactor14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraManager.lastZoomFactor",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastZoomFactor: CGFloat { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC14onPhotoCaptureySo7UIImageCcSgvp",
+      "path": "AGCameraManager.onPhotoCapture",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onPhotoCapture: ((UIImage) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC14onVideoStartedy10Foundation3URLVcSgvp",
+      "path": "AGCameraManager.onVideoStarted",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onVideoStarted: ((URL) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC14onVideoStoppedy10Foundation3URLVcSgvp",
+      "path": "AGCameraManager.onVideoStopped",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onVideoStopped: ((URL) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC14setPhotoFormat_8fallbackyAA07AGPhotoE0O_AA0A8FallbackOSgtKF",
+      "path": "AGCameraManager.setPhotoFormat(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setPhotoFormat(_ requested: AGPhotoFormat, fallback: AGCameraFallback? = nil) throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC15appliedSettingsAA0a7AppliedD0VSgvp",
+      "path": "AGCameraManager.appliedSettings",
+      "kind": "swift.property",
+      "declaration": "@MainActor var appliedSettings: AGCameraAppliedSettings? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC15maxExposureBiasSfvp",
+      "path": "AGCameraManager.maxExposureBias",
+      "kind": "swift.property",
+      "declaration": "@MainActor var maxExposureBias: Float { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC15minExposureBiasSfvp",
+      "path": "AGCameraManager.minExposureBias",
+      "kind": "swift.property",
+      "declaration": "@MainActor var minExposureBias: Float { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC15setExposureBias_8fallbackySf_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setExposureBias(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setExposureBias(_ bias: Float, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC15setExposureMode_8fallbackySo09AVCapturedE0V_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setExposureMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setExposureMode(_ mode: AVCaptureDevice.ExposureMode, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC15updateFlashMode_8fallbackySo09AVCapturedE0V_AA0A8FallbackOSgtKF",
+      "path": "AGCameraManager.updateFlashMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func updateFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil) throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC16captureLivePhotoAA06AGLiveE7CaptureVyYaKF",
+      "path": "AGCameraManager.captureLivePhoto()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func captureLivePhoto() async throws -> AGLivePhotoCapture"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC16isFlashAvailableSbvp",
+      "path": "AGCameraManager.isFlashAvailable",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isFlashAvailable: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC16isSessionRunningSbvp",
+      "path": "AGCameraManager.isSessionRunning",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isSessionRunning: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC16photoAspectRatioAA07AGPhotodE0Ovp",
+      "path": "AGCameraManager.photoAspectRatio",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoAspectRatio: AGPhotoAspectRatio { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC16setLivePhotoMode_8fallbackyAA06AGLiveeF0O_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setLivePhotoMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setLivePhotoMode(_ requestedMode: AGLivePhotoMode, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC16setSessionPreset_8fallbackySo09AVCapturedE0a_AA09AGSessionE8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setSessionPreset(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setSessionPreset(_ preset: AVCaptureSession.Preset, fallback: AGSessionPresetFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC17currentZoomFactor14CoreFoundation7CGFloatVvp",
+      "path": "AGCameraManager.currentZoomFactor",
+      "kind": "swift.property",
+      "declaration": "@MainActor var currentZoomFactor: CGFloat { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC17isSwitchingCameraSbvp",
+      "path": "AGCameraManager.isSwitchingCamera",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isSwitchingCamera: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC17lastCaptureResultAA09AGCaptureE0VSgvp",
+      "path": "AGCameraManager.lastCaptureResult",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastCaptureResult: AGCaptureResult? { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC17recordingDurationSdvp",
+      "path": "AGCameraManager.recordingDuration",
+      "kind": "swift.property",
+      "declaration": "@MainActor var recordingDuration: TimeInterval { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC17recordingProgressAA011AGRecordingD0Vvp",
+      "path": "AGCameraManager.recordingProgress",
+      "kind": "swift.property",
+      "declaration": "@MainActor var recordingProgress: AGRecordingProgress { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC17setLoggingEnabledyySbF",
+      "path": "AGCameraManager.setLoggingEnabled(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setLoggingEnabled(_ enabled: Bool)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18addVideoDataOutputyySo09AVCapturedeF0CYaKF",
+      "path": "AGCameraManager.addVideoDataOutput(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func addVideoDataOutput(_ output: AVCaptureVideoDataOutput) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18capturePhotoResultAA09AGCaptureE0VyYaKF",
+      "path": "AGCameraManager.capturePhotoResult()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func capturePhotoResult() async throws -> AGCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18onFlashModeChangedySo09AVCapturedE0VcSgvp",
+      "path": "AGCameraManager.onFlashModeChanged",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onFlashModeChanged: ((AVCaptureDevice.FlashMode) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18onLivePhotoCaptureyAA06AGLiveeF0VcSgvp",
+      "path": "AGCameraManager.onLivePhotoCapture",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onLivePhotoCapture: ((AGLivePhotoCapture) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18savePhotoToLibraryyy10Foundation4DataVYaKF",
+      "path": "AGCameraManager.savePhotoToLibrary(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func savePhotoToLibrary(_ data: Data) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18saveVideoToLibrary3urly10Foundation3URLV_tYaKF",
+      "path": "AGCameraManager.saveVideoToLibrary(url:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func saveVideoToLibrary(url: URL) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18stopVideoRecording10Foundation3URLVyYaKF",
+      "path": "AGCameraManager.stopVideoRecording()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func stopVideoRecording() async throws -> URL"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC18transitionSnapshotSo7UIImageCSgvp",
+      "path": "AGCameraManager.transitionSnapshot",
+      "kind": "swift.property",
+      "declaration": "@MainActor var transitionSnapshot: UIImage? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19availableZoomLevelsSay14CoreFoundation7CGFloatVGvp",
+      "path": "AGCameraManager.availableZoomLevels",
+      "kind": "swift.property",
+      "declaration": "@MainActor var availableZoomLevels: [CGFloat] { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19currentExposureBiasSfvp",
+      "path": "AGCameraManager.currentExposureBias",
+      "kind": "swift.property",
+      "declaration": "@MainActor var currentExposureBias: Float { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19handleAppBackgroundyyF",
+      "path": "AGCameraManager.handleAppBackground()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func handleAppBackground()"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19handleAppForegroundyyF",
+      "path": "AGCameraManager.handleAppForeground()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func handleAppForeground()"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19isPhotoCaptureReadySbvp",
+      "path": "AGCameraManager.isPhotoCaptureReady",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isPhotoCaptureReady: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19isSessionConfiguredSbvp",
+      "path": "AGCameraManager.isSessionConfigured",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isSessionConfigured: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19lastStartedVideoURL10Foundation0F0VSgvp",
+      "path": "AGCameraManager.lastStartedVideoURL",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastStartedVideoURL: URL? { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19lastStoppedVideoURL10Foundation0F0VSgvp",
+      "path": "AGCameraManager.lastStoppedVideoURL",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastStoppedVideoURL: URL? { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19setFocusAndExposure2at8fallbackySo7CGPointV_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setFocusAndExposure(at:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setFocusAndExposure(at point: CGPoint, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19setPhotoAspectRatio_8fallbackyAA07AGPhotoeF0O_AA0A8FallbackOSgtF",
+      "path": "AGCameraManager.setPhotoAspectRatio(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setPhotoAspectRatio(_ ratio: AGPhotoAspectRatio, fallback: AGCameraFallback? = nil)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC19startVideoRecording10Foundation3URLVyYaKF",
+      "path": "AGCameraManager.startVideoRecording()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func startVideoRecording() async throws -> URL"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC20cancelVideoRecordingyyYaKF",
+      "path": "AGCameraManager.cancelVideoRecording()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func cancelVideoRecording() async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC20captureSelectedPhotoAA20AGPhotoCaptureResultOyYaKF",
+      "path": "AGCameraManager.captureSelectedPhoto()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func captureSelectedPhoto() async throws -> AGPhotoCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC20currentSessionPresetSo09AVCapturedE0avp",
+      "path": "AGCameraManager.currentSessionPreset",
+      "kind": "swift.property",
+      "declaration": "@MainActor var currentSessionPreset: AVCaptureSession.Preset { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC20isLivePhotoAvailableSbvp",
+      "path": "AGCameraManager.isLivePhotoAvailable",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isLivePhotoAvailable: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC20isLivePhotoSupportedSbvp",
+      "path": "AGCameraManager.isLivePhotoSupported",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isLivePhotoSupported: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC20lockExposureAndFocus8fallbackyAA0A8FallbackOSg_tYaKF",
+      "path": "AGCameraManager.lockExposureAndFocus(fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func lockExposureAndFocus(fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21captureSelectedResultAA09AGCaptureE0VyYaKF",
+      "path": "AGCameraManager.captureSelectedResult()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func captureSelectedResult() async throws -> AGCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21currentCameraPositionSo015AVCaptureDeviceE0Vvp",
+      "path": "AGCameraManager.currentCameraPosition",
+      "kind": "swift.property",
+      "declaration": "@MainActor var currentCameraPosition: AVCaptureDevice.Position { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21isFinalizingRecordingSbvp",
+      "path": "AGCameraManager.isFinalizingRecording",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isFinalizingRecording: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21lastCapturedLivePhotoAA06AGLiveF7CaptureVSgvp",
+      "path": "AGCameraManager.lastCapturedLivePhoto",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastCapturedLivePhoto: AGLivePhotoCapture? { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21lastCapturedPhotoData10Foundation0F0VSgvp",
+      "path": "AGCameraManager.lastCapturedPhotoData",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastCapturedPhotoData: Data? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21onRecordingCompletionyAA011AGRecordingE0OcSgvp",
+      "path": "AGCameraManager.onRecordingCompletion",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onRecordingCompletion: ((AGRecordingCompletion) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21photoCaptureReadinessSo020AVCapturePhotoOutputdE0Vvp",
+      "path": "AGCameraManager.photoCaptureReadiness",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoCaptureReadiness: AVCapturePhotoOutput.CaptureReadiness { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC21resetFocusAndExposure8fallbackyAA0A8FallbackOSg_tYaKF",
+      "path": "AGCameraManager.resetFocusAndExposure(fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func resetFocusAndExposure(fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC22captureLivePhotoResultAA09AGCaptureF0VyYaKF",
+      "path": "AGCameraManager.captureLivePhotoResult()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func captureLivePhotoResult() async throws -> AGCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC22refreshAppliedSettingsyyF",
+      "path": "AGCameraManager.refreshAppliedSettings()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func refreshAppliedSettings()"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC22requestedConfigurationAA0aD0Vvp",
+      "path": "AGCameraManager.requestedConfiguration",
+      "kind": "swift.property",
+      "declaration": "@MainActor var requestedConfiguration: AGCameraConfiguration { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC22saveLivePhotoToLibraryyyAA06AGLiveE7CaptureVYaKF",
+      "path": "AGCameraManager.saveLivePhotoToLibrary(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func saveLivePhotoToLibrary(_ capture: AGLivePhotoCapture) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC23lastRecordingCompletionAA011AGRecordingE0OSgvp",
+      "path": "AGCameraManager.lastRecordingCompletion",
+      "kind": "swift.property",
+      "declaration": "@MainActor var lastRecordingCompletion: AGRecordingCompletion? { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC23onCameraPositionChangedySo015AVCaptureDeviceE0VcSgvp",
+      "path": "AGCameraManager.onCameraPositionChanged",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onCameraPositionChanged: ((AVCaptureDevice.Position) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC23supportedSessionPresetsSaySo09AVCaptureD6PresetaGvp",
+      "path": "AGCameraManager.supportedSessionPresets",
+      "kind": "swift.property",
+      "declaration": "@MainActor var supportedSessionPresets: [AVCaptureSession.Preset] { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC23updateZoomInteractively5scale14isGestureEndedy14CoreFoundation7CGFloatV_SbtYaKF",
+      "path": "AGCameraManager.updateZoomInteractively(scale:isGestureEnded:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func updateZoomInteractively(scale: CGFloat, isGestureEnded: Bool) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC24stopVideoRecordingResultAA09AGCaptureF0VyYaKF",
+      "path": "AGCameraManager.stopVideoRecordingResult()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func stopVideoRecordingResult() async throws -> AGCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC25isPreparingVideoRecordingSbvp",
+      "path": "AGCameraManager.isPreparingVideoRecording",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isPreparingVideoRecording: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC25setVideoStabilizationMode_8fallbackySo09AVCapturedeF0V_AA0A8FallbackOSgtYaF",
+      "path": "AGCameraManager.setVideoStabilizationMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback? = nil) async"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC26formattedRecordingDurationSSvp",
+      "path": "AGCameraManager.formattedRecordingDuration",
+      "kind": "swift.property",
+      "declaration": "@MainActor var formattedRecordingDuration: String { get }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC28updateVideoStabilizationMode_8fallbackySo09AVCapturedeF0V_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.updateVideoStabilizationMode(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func updateVideoStabilizationMode(_ mode: AVCaptureVideoStabilizationMode, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC29setPhotoQualityPrioritization_8fallbackySo09AVCapturedeF0V_AA0A8FallbackOSgtF",
+      "path": "AGCameraManager.setPhotoQualityPrioritization(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setPhotoQualityPrioritization(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil)"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC32updatePhotoQualityPrioritization_8fallbackySo09AVCapturedeF0V_AA0A8FallbackOSgtKF",
+      "path": "AGCameraManager.updatePhotoQualityPrioritization(_:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func updatePhotoQualityPrioritization(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil) throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC5errorAA11CameraErrorOSgvp",
+      "path": "AGCameraManager.error",
+      "kind": "swift.property",
+      "declaration": "@MainActor var error: CameraError? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC7onErroryAA06CameraD0OcSgvp",
+      "path": "AGCameraManager.onError",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onError: ((CameraError) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC7setZoom6factor8fallbacky14CoreFoundation7CGFloatV_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setZoom(factor:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setZoom(factor: CGFloat, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC8setFocus2at8fallbackySo7CGPointV_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setFocus(at:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setFocus(at point: CGPoint, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC8setTorch5level8fallbackySf_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setTorch(level:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setTorch(level requestedLevel: Float, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC8setTorch7enabled8fallbackySb_AA0A8FallbackOSgtYaKF",
+      "path": "AGCameraManager.setTorch(enabled:fallback:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func setTorch(enabled: Bool, fallback: AGCameraFallback? = nil) async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC9configureyyAA0A13ConfigurationVKF",
+      "path": "AGCameraManager.configure(_:)",
+      "kind": "swift.method",
+      "declaration": "@MainActor func configure(_ configuration: AGCameraConfiguration) throws"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC9flashModeSo014AVCaptureFlashD0Vvp",
+      "path": "AGCameraManager.flashMode",
+      "kind": "swift.property",
+      "declaration": "@MainActor var flashMode: AVCaptureDevice.FlashMode { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC9isBlurredSbvp",
+      "path": "AGCameraManager.isBlurred",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isBlurred: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC9isTorchOnSbvp",
+      "path": "AGCameraManager.isTorchOn",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isTorchOn: Bool { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC9onCaptureyAA15AGCaptureResultVcSgvp",
+      "path": "AGCameraManager.onCapture",
+      "kind": "swift.property",
+      "declaration": "@MainActor var onCapture: ((AGCaptureResult) -> Void)? { get set }"
+    },
+    {
+      "id": "s:8AGCamera0A7ManagerC9openTorchyyYaKF",
+      "path": "AGCameraManager.openTorch()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func openTorch() async throws"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO",
+      "path": "AGCameraSetting",
+      "kind": "swift.enum",
+      "declaration": "enum AGCameraSetting"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO10focusPointyA2CmF",
+      "path": "AGCameraSetting.focusPoint",
+      "kind": "swift.enum.case",
+      "declaration": "case focusPoint"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO10videoCodecyA2CmF",
+      "path": "AGCameraSetting.videoCodec",
+      "kind": "swift.enum.case",
+      "declaration": "case videoCodec"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO11maxBackZoomyA2CmF",
+      "path": "AGCameraSetting.maxBackZoom",
+      "kind": "swift.enum.case",
+      "declaration": "case maxBackZoom"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO11photoFormatyA2CmF",
+      "path": "AGCameraSetting.photoFormat",
+      "kind": "swift.enum.case",
+      "declaration": "case photoFormat"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO12exposureBiasyA2CmF",
+      "path": "AGCameraSetting.exposureBias",
+      "kind": "swift.enum.case",
+      "declaration": "case exposureBias"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO12exposureModeyA2CmF",
+      "path": "AGCameraSetting.exposureMode",
+      "kind": "swift.enum.case",
+      "declaration": "case exposureMode"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO12maxFrontZoomyA2CmF",
+      "path": "AGCameraSetting.maxFrontZoom",
+      "kind": "swift.enum.case",
+      "declaration": "case maxFrontZoom"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO12photoQualityyA2CmF",
+      "path": "AGCameraSetting.photoQuality",
+      "kind": "swift.enum.case",
+      "declaration": "case photoQuality"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO13exposurePointyA2CmF",
+      "path": "AGCameraSetting.exposurePoint",
+      "kind": "swift.enum.case",
+      "declaration": "case exposurePoint"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO13sessionPresetyA2CmF",
+      "path": "AGCameraSetting.sessionPreset",
+      "kind": "swift.enum.case",
+      "declaration": "case sessionPreset"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO14cameraPositionyA2CmF",
+      "path": "AGCameraSetting.cameraPosition",
+      "kind": "swift.enum.case",
+      "declaration": "case cameraPosition"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO16photoAspectRatioyA2CmF",
+      "path": "AGCameraSetting.photoAspectRatio",
+      "kind": "swift.enum.case",
+      "declaration": "case photoAspectRatio"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO18videoStabilizationyA2CmF",
+      "path": "AGCameraSetting.videoStabilization",
+      "kind": "swift.enum.case",
+      "declaration": "case videoStabilization"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO4zoomyA2CmF",
+      "path": "AGCameraSetting.zoom",
+      "kind": "swift.enum.case",
+      "declaration": "case zoom"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO5flashyA2CmF",
+      "path": "AGCameraSetting.flash",
+      "kind": "swift.enum.case",
+      "declaration": "case flash"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO5torchyA2CmF",
+      "path": "AGCameraSetting.torch",
+      "kind": "swift.enum.case",
+      "declaration": "case torch"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO8rawValueACSgSS_tcfc",
+      "path": "AGCameraSetting.init(rawValue:)",
+      "kind": "swift.init",
+      "declaration": "init?(rawValue: String)"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO9focusModeyA2CmF",
+      "path": "AGCameraSetting.focusMode",
+      "kind": "swift.enum.case",
+      "declaration": "case focusMode"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO9frameRateyA2CmF",
+      "path": "AGCameraSetting.frameRate",
+      "kind": "swift.enum.case",
+      "declaration": "case frameRate"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO9livePhotoyA2CmF",
+      "path": "AGCameraSetting.livePhoto",
+      "kind": "swift.enum.case",
+      "declaration": "case livePhoto"
+    },
+    {
+      "id": "s:8AGCamera0A7SettingO9mirroringyA2CmF",
+      "path": "AGCameraSetting.mirroring",
+      "kind": "swift.enum.case",
+      "declaration": "case mirroring"
+    },
+    {
+      "id": "s:8AGCamera0A8FallbackO",
+      "path": "AGCameraFallback",
+      "kind": "swift.enum",
+      "declaration": "enum AGCameraFallback"
+    },
+    {
+      "id": "s:8AGCamera0A8FallbackO8disabledyA2CmF",
+      "path": "AGCameraFallback.disabled",
+      "kind": "swift.enum.case",
+      "declaration": "case disabled"
+    },
+    {
+      "id": "s:8AGCamera0A8FallbackO9automaticyA2CmF",
+      "path": "AGCameraFallback.automatic",
+      "kind": "swift.enum.case",
+      "declaration": "case automatic"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO",
+      "path": "CameraError",
+      "kind": "swift.enum",
+      "declaration": "enum CameraError"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO11setupFailedyA2CmF",
+      "path": "CameraError.setupFailed",
+      "kind": "swift.enum.case",
+      "declaration": "case setupFailed"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO13captureFailedyA2CmF",
+      "path": "CameraError.captureFailed",
+      "kind": "swift.enum.case",
+      "declaration": "case captureFailed"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO14invalidSettingyACSS_S2StcACmF",
+      "path": "CameraError.invalidSetting(name:value:requirement:)",
+      "kind": "swift.enum.case",
+      "declaration": "case invalidSetting(name: String, value: String, requirement: String)"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO15operationFailedyACSS_SStcACmF",
+      "path": "CameraError.operationFailed(operation:reason:)",
+      "kind": "swift.enum.case",
+      "declaration": "case operationFailed(operation: String, reason: String)"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO15recordingFailedyA2CmF",
+      "path": "CameraError.recordingFailed",
+      "kind": "swift.enum.case",
+      "declaration": "case recordingFailed"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO16errorDescriptionSSSgvp",
+      "path": "CameraError.errorDescription",
+      "kind": "swift.property",
+      "declaration": "var errorDescription: String? { get }"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO16permissionDeniedyA2CmF",
+      "path": "CameraError.permissionDenied",
+      "kind": "swift.enum.case",
+      "declaration": "case permissionDenied"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO18cameraNotAvailableyA2CmF",
+      "path": "CameraError.cameraNotAvailable",
+      "kind": "swift.enum.case",
+      "declaration": "case cameraNotAvailable"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO18unsupportedSettingyACSS_SStcACmF",
+      "path": "CameraError.unsupportedSetting(name:value:)",
+      "kind": "swift.enum.case",
+      "declaration": "case unsupportedSetting(name: String, value: String)"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO20invalidConfigurationyA2CmF",
+      "path": "CameraError.invalidConfiguration",
+      "kind": "swift.enum.case",
+      "declaration": "case invalidConfiguration"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO20livePhotoUnavailableyA2CmF",
+      "path": "CameraError.livePhotoUnavailable",
+      "kind": "swift.enum.case",
+      "declaration": "case livePhotoUnavailable"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO20sessionNotConfiguredyA2CmF",
+      "path": "CameraError.sessionNotConfigured",
+      "kind": "swift.enum.case",
+      "declaration": "case sessionNotConfigured"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO22cameraSwitchInProgressyA2CmF",
+      "path": "CameraError.cameraSwitchInProgress",
+      "kind": "swift.enum.case",
+      "declaration": "case cameraSwitchInProgress"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO22unsupportedPhotoFormatyA2CmF",
+      "path": "CameraError.unsupportedPhotoFormat",
+      "kind": "swift.enum.case",
+      "declaration": "case unsupportedPhotoFormat"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO24unsupportedSessionPresetyACSS_SaySSGtcACmF",
+      "path": "CameraError.unsupportedSessionPreset(requested:attempted:)",
+      "kind": "swift.enum.case",
+      "declaration": "case unsupportedSessionPreset(requested: String, attempted: [String])"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO26microphonePermissionDeniedyA2CmF",
+      "path": "CameraError.microphonePermissionDenied",
+      "kind": "swift.enum.case",
+      "declaration": "case microphonePermissionDenied"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO28photoLibraryPermissionDeniedyA2CmF",
+      "path": "CameraError.photoLibraryPermissionDenied",
+      "kind": "swift.enum.case",
+      "declaration": "case photoLibraryPermissionDenied"
+    },
+    {
+      "id": "s:8AGCamera11CameraErrorO5titleSSvp",
+      "path": "CameraError.title",
+      "kind": "swift.property",
+      "declaration": "var title: String { get }"
+    },
+    {
+      "id": "s:8AGCamera12AGOutputTypeO",
+      "path": "AGOutputType",
+      "kind": "swift.enum",
+      "declaration": "enum AGOutputType"
+    },
+    {
+      "id": "s:8AGCamera12AGOutputTypeO2idACvp",
+      "path": "AGOutputType.id",
+      "kind": "swift.property",
+      "declaration": "var id: AGOutputType { get }"
+    },
+    {
+      "id": "s:8AGCamera12AGOutputTypeO5photoyA2CmF",
+      "path": "AGOutputType.photo",
+      "kind": "swift.enum.case",
+      "declaration": "case photo"
+    },
+    {
+      "id": "s:8AGCamera12AGOutputTypeO5titleSSvp",
+      "path": "AGOutputType.title",
+      "kind": "swift.property",
+      "declaration": "var title: String { get }"
+    },
+    {
+      "id": "s:8AGCamera12AGOutputTypeO5videoyA2CmF",
+      "path": "AGOutputType.video",
+      "kind": "swift.enum.case",
+      "declaration": "case video"
+    },
+    {
+      "id": "s:8AGCamera13AGCaptureKindO",
+      "path": "AGCaptureKind",
+      "kind": "swift.enum",
+      "declaration": "enum AGCaptureKind"
+    },
+    {
+      "id": "s:8AGCamera13AGCaptureKindO5photoyA2CmF",
+      "path": "AGCaptureKind.photo",
+      "kind": "swift.enum.case",
+      "declaration": "case photo"
+    },
+    {
+      "id": "s:8AGCamera13AGCaptureKindO5videoyA2CmF",
+      "path": "AGCaptureKind.video",
+      "kind": "swift.enum.case",
+      "declaration": "case video"
+    },
+    {
+      "id": "s:8AGCamera13AGCaptureKindO9livePhotoyA2CmF",
+      "path": "AGCaptureKind.livePhoto",
+      "kind": "swift.enum.case",
+      "declaration": "case livePhoto"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO",
+      "path": "AGPhotoFormat",
+      "kind": "swift.enum",
+      "declaration": "enum AGPhotoFormat"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO13fileExtension3forSSSg10Foundation4DataV_tFZ",
+      "path": "AGPhotoFormat.fileExtension(for:)",
+      "kind": "swift.type.method",
+      "declaration": "static func fileExtension(for data: Data) -> String?"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO2idACvp",
+      "path": "AGPhotoFormat.id",
+      "kind": "swift.property",
+      "declaration": "var id: AGPhotoFormat { get }"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO4heifyA2CmF",
+      "path": "AGPhotoFormat.heif",
+      "kind": "swift.enum.case",
+      "declaration": "case heif"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO4jpegyA2CmF",
+      "path": "AGPhotoFormat.jpeg",
+      "kind": "swift.enum.case",
+      "declaration": "case jpeg"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO5codecSo16AVVideoCodecTypeaSgvp",
+      "path": "AGPhotoFormat.codec",
+      "kind": "swift.property",
+      "declaration": "var codec: AVVideoCodecType? { get }"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO8fileTypeSo06AVFileE0aSgvp",
+      "path": "AGPhotoFormat.fileType",
+      "kind": "swift.property",
+      "declaration": "var fileType: AVFileType? { get }"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO8rawValueACSgSS_tcfc",
+      "path": "AGPhotoFormat.init(rawValue:)",
+      "kind": "swift.init",
+      "declaration": "init?(rawValue: String)"
+    },
+    {
+      "id": "s:8AGCamera13AGPhotoFormatO9automaticyA2CmF",
+      "path": "AGPhotoFormat.automatic",
+      "kind": "swift.enum.case",
+      "declaration": "case automatic"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV",
+      "path": "AGCaptureResult",
+      "kind": "swift.struct",
+      "declaration": "struct AGCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV11isTemporarySbvp",
+      "path": "AGCaptureResult.isTemporary",
+      "kind": "swift.property",
+      "declaration": "let isTemporary: Bool"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV11removeFilesyyKF",
+      "path": "AGCaptureResult.removeFiles()",
+      "kind": "swift.method",
+      "declaration": "func removeFiles() throws"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV14pairedVideoURL10Foundation0F0VSgvp",
+      "path": "AGCaptureResult.pairedVideoURL",
+      "kind": "swift.property",
+      "declaration": "let pairedVideoURL: URL?"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV2id10Foundation4UUIDVvp",
+      "path": "AGCaptureResult.id",
+      "kind": "swift.property",
+      "declaration": "let id: UUID"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV4kindAA0B4KindOvp",
+      "path": "AGCaptureResult.kind",
+      "kind": "swift.property",
+      "declaration": "let kind: AGCaptureKind"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV7fileURL10Foundation0E0Vvp",
+      "path": "AGCaptureResult.fileURL",
+      "kind": "swift.property",
+      "declaration": "let fileURL: URL"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV7persist2toAC10Foundation3URLV_tYaKF",
+      "path": "AGCaptureResult.persist(to:)",
+      "kind": "swift.method",
+      "declaration": "func persist(to directory: URL) async throws -> AGCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV8fileSizes5Int64Vvp",
+      "path": "AGCaptureResult.fileSize",
+      "kind": "swift.property",
+      "declaration": "let fileSize: Int64"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV8metadataAA0B8MetadataVvp",
+      "path": "AGCaptureResult.metadata",
+      "kind": "swift.property",
+      "declaration": "let metadata: AGCaptureMetadata"
+    },
+    {
+      "id": "s:8AGCamera15AGCaptureResultV8mimeTypeSSvp",
+      "path": "AGCaptureResult.mimeType",
+      "kind": "swift.property",
+      "declaration": "let mimeType: String"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoModeO",
+      "path": "AGLivePhotoMode",
+      "kind": "swift.enum",
+      "declaration": "enum AGLivePhotoMode"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoModeO2idACvp",
+      "path": "AGLivePhotoMode.id",
+      "kind": "swift.property",
+      "declaration": "var id: AGLivePhotoMode { get }"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoModeO2onyA2CmF",
+      "path": "AGLivePhotoMode.on",
+      "kind": "swift.enum.case",
+      "declaration": "case on"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoModeO3offyA2CmF",
+      "path": "AGLivePhotoMode.off",
+      "kind": "swift.enum.case",
+      "declaration": "case off"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoModeO4autoyA2CmF",
+      "path": "AGLivePhotoMode.auto",
+      "kind": "swift.enum.case",
+      "declaration": "case auto"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoModeO5titleSSvp",
+      "path": "AGLivePhotoMode.title",
+      "kind": "swift.property",
+      "declaration": "var title: String { get }"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoViewV",
+      "path": "AGLivePhotoView",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGLivePhotoView"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoViewV4bodyQrvp",
+      "path": "AGLivePhotoView.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoViewV7captureAA0bC7CaptureVvp",
+      "path": "AGLivePhotoView.capture",
+      "kind": "swift.property",
+      "declaration": "@MainActor let capture: AGLivePhotoCapture"
+    },
+    {
+      "id": "s:8AGCamera15AGLivePhotoViewV7captureAcA0bC7CaptureV_tcfc",
+      "path": "AGLivePhotoView.init(capture:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(capture: AGLivePhotoCapture)"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV",
+      "path": "AGCaptureMetadata",
+      "kind": "swift.struct",
+      "declaration": "struct AGCaptureMetadata"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV05imageC12PropertyList10Foundation4DataVSgvp",
+      "path": "AGCaptureMetadata.imageMetadataPropertyList",
+      "kind": "swift.property",
+      "declaration": "let imageMetadataPropertyList: Data?"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV10pixelWidthSivp",
+      "path": "AGCaptureMetadata.pixelWidth",
+      "kind": "swift.property",
+      "declaration": "let pixelWidth: Int"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV11orientationSiSgvp",
+      "path": "AGCaptureMetadata.orientation",
+      "kind": "swift.property",
+      "declaration": "let orientation: Int?"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV11pixelHeightSivp",
+      "path": "AGCaptureMetadata.pixelHeight",
+      "kind": "swift.property",
+      "declaration": "let pixelHeight: Int"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV5codecSSSgvp",
+      "path": "AGCaptureMetadata.codec",
+      "kind": "swift.property",
+      "declaration": "let codec: String?"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV8durationSdSgvp",
+      "path": "AGCaptureMetadata.duration",
+      "kind": "swift.property",
+      "declaration": "let duration: TimeInterval?"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV8hasAudioSbSgvp",
+      "path": "AGCaptureMetadata.hasAudio",
+      "kind": "swift.property",
+      "declaration": "let hasAudio: Bool?"
+    },
+    {
+      "id": "s:8AGCamera17AGCaptureMetadataV9frameRateSdSgvp",
+      "path": "AGCaptureMetadata.frameRate",
+      "kind": "swift.property",
+      "declaration": "let frameRate: Double?"
+    },
+    {
+      "id": "s:8AGCamera17AGRecordingLimitsV",
+      "path": "AGRecordingLimits",
+      "kind": "swift.struct",
+      "declaration": "struct AGRecordingLimits"
+    },
+    {
+      "id": "s:8AGCamera17AGRecordingLimitsV15maximumDuration0D8FileSizeACSdSg_s5Int64VSgtcfc",
+      "path": "AGRecordingLimits.init(maximumDuration:maximumFileSize:)",
+      "kind": "swift.init",
+      "declaration": "init(maximumDuration: TimeInterval? = nil, maximumFileSize: Int64? = nil)"
+    },
+    {
+      "id": "s:8AGCamera17AGRecordingLimitsV15maximumDurationSdSgvp",
+      "path": "AGRecordingLimits.maximumDuration",
+      "kind": "swift.property",
+      "declaration": "var maximumDuration: TimeInterval?"
+    },
+    {
+      "id": "s:8AGCamera17AGRecordingLimitsV15maximumFileSizes5Int64VSgvp",
+      "path": "AGRecordingLimits.maximumFileSize",
+      "kind": "swift.property",
+      "declaration": "var maximumFileSize: Int64?"
+    },
+    {
+      "id": "s:8AGCamera18AGLivePhotoCaptureV",
+      "path": "AGLivePhotoCapture",
+      "kind": "swift.struct",
+      "declaration": "struct AGLivePhotoCapture"
+    },
+    {
+      "id": "s:8AGCamera18AGLivePhotoCaptureV14pairedVideoURL10Foundation0G0Vvp",
+      "path": "AGLivePhotoCapture.pairedVideoURL",
+      "kind": "swift.property",
+      "declaration": "let pairedVideoURL: URL"
+    },
+    {
+      "id": "s:8AGCamera18AGLivePhotoCaptureV18photoFileExtensionSSSgvp",
+      "path": "AGLivePhotoCapture.photoFileExtension",
+      "kind": "swift.property",
+      "declaration": "let photoFileExtension: String?"
+    },
+    {
+      "id": "s:8AGCamera18AGLivePhotoCaptureV9photoData10Foundation0F0Vvp",
+      "path": "AGLivePhotoCapture.photoData",
+      "kind": "swift.property",
+      "declaration": "let photoData: Data"
+    },
+    {
+      "id": "s:8AGCamera18AGLivePhotoCaptureV9photoData14pairedVideoURLAC10Foundation0F0V_AF0I0Vtcfc",
+      "path": "AGLivePhotoCapture.init(photoData:pairedVideoURL:)",
+      "kind": "swift.init",
+      "declaration": "init(photoData: Data, pairedVideoURL: URL)"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO",
+      "path": "AGPhotoAspectRatio",
+      "kind": "swift.enum",
+      "declaration": "enum AGPhotoAspectRatio"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO09landscapeD0Sdvp",
+      "path": "AGPhotoAspectRatio.landscapeRatio",
+      "kind": "swift.property",
+      "declaration": "var landscapeRatio: Double { get }"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO11sixteenNineyA2CmF",
+      "path": "AGPhotoAspectRatio.sixteenNine",
+      "kind": "swift.enum.case",
+      "declaration": "case sixteenNine"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO2idACvp",
+      "path": "AGPhotoAspectRatio.id",
+      "kind": "swift.property",
+      "declaration": "var id: AGPhotoAspectRatio { get }"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO5titleSSvp",
+      "path": "AGPhotoAspectRatio.title",
+      "kind": "swift.property",
+      "declaration": "var title: String { get }"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO6squareyA2CmF",
+      "path": "AGPhotoAspectRatio.square",
+      "kind": "swift.enum.case",
+      "declaration": "case square"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO8rawValueACSgSS_tcfc",
+      "path": "AGPhotoAspectRatio.init(rawValue:)",
+      "kind": "swift.init",
+      "declaration": "init?(rawValue: String)"
+    },
+    {
+      "id": "s:8AGCamera18AGPhotoAspectRatioO9fourThreeyA2CmF",
+      "path": "AGPhotoAspectRatio.fourThree",
+      "kind": "swift.enum.case",
+      "declaration": "case fourThree"
+    },
+    {
+      "id": "s:8AGCamera18AGSZoomControlViewV",
+      "path": "AGSZoomControlView",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGSZoomControlView"
+    },
+    {
+      "id": "s:8AGCamera18AGSZoomControlViewV4bodyQrvp",
+      "path": "AGSZoomControlView.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera18AGSZoomControlViewV7manager12onZoomChangeAcA0A7ManagerC_y14CoreFoundation7CGFloatVctcfc",
+      "path": "AGSZoomControlView.init(manager:onZoomChange:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(manager: AGCameraManager, onZoomChange: @escaping (CGFloat) -> Void)"
+    },
+    {
+      "id": "s:8AGCamera19AGFocusModeFallbacka",
+      "path": "AGFocusModeFallback",
+      "kind": "swift.typealias",
+      "declaration": "typealias AGFocusModeFallback = AGCameraFallback"
+    },
+    {
+      "id": "s:8AGCamera19AGInputPickerButtonV",
+      "path": "AGInputPickerButton",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGInputPickerButton"
+    },
+    {
+      "id": "s:8AGCamera19AGInputPickerButtonV10outputTypeAC7SwiftUI7BindingVyAA08AGOutputF0OG_tcfc",
+      "path": "AGInputPickerButton.init(outputType:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(outputType: Binding<AGOutputType>)"
+    },
+    {
+      "id": "s:8AGCamera19AGInputPickerButtonV4bodyQrvp",
+      "path": "AGInputPickerButton.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC",
+      "path": "AGPermissionManager",
+      "kind": "swift.class",
+      "declaration": "@MainActor class AGPermissionManager"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC12cameraStatusSo015AVAuthorizationE0Vvp",
+      "path": "AGPermissionManager.cameraStatus",
+      "kind": "swift.property",
+      "declaration": "@MainActor var cameraStatus: AVAuthorizationStatus { get set }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC12openSettingsyyYaF",
+      "path": "AGPermissionManager.openSettings()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func openSettings() async"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC16microphoneStatusSo015AVAuthorizationE0Vvp",
+      "path": "AGPermissionManager.microphoneStatus",
+      "kind": "swift.property",
+      "declaration": "@MainActor var microphoneStatus: AVAuthorizationStatus { get set }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC17updateAllStatusesyyF",
+      "path": "AGPermissionManager.updateAllStatuses()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func updateAllStatuses()"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC18isCameraAuthorizedSbvp",
+      "path": "AGPermissionManager.isCameraAuthorized",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isCameraAuthorized: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC18photoLibraryStatusSo015PHAuthorizationF0Vvp",
+      "path": "AGPermissionManager.photoLibraryStatus",
+      "kind": "swift.property",
+      "declaration": "@MainActor var photoLibraryStatus: PHAuthorizationStatus { get set }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC21requestAllPermissionsAA19AGPermissionsResultVyYaF",
+      "path": "AGPermissionManager.requestAllPermissions()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func requestAllPermissions() async -> AGPermissionsResult"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC22isMicrophoneAuthorizedSbvp",
+      "path": "AGPermissionManager.isMicrophoneAuthorized",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isMicrophoneAuthorized: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC23requestCameraPermissionSbyYaF",
+      "path": "AGPermissionManager.requestCameraPermission()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func requestCameraPermission() async -> Bool"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC24areAllPermissionsGrantedSbvp",
+      "path": "AGPermissionManager.areAllPermissionsGranted",
+      "kind": "swift.property",
+      "declaration": "@MainActor var areAllPermissionsGranted: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC24isPhotoLibraryAuthorizedSbvp",
+      "path": "AGPermissionManager.isPhotoLibraryAuthorized",
+      "kind": "swift.property",
+      "declaration": "@MainActor var isPhotoLibraryAuthorized: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC27requestMicrophonePermissionSbyYaF",
+      "path": "AGPermissionManager.requestMicrophonePermission()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func requestMicrophonePermission() async -> Bool"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerC29requestPhotoLibraryPermissionSbyYaF",
+      "path": "AGPermissionManager.requestPhotoLibraryPermission()",
+      "kind": "swift.method",
+      "declaration": "@MainActor func requestPhotoLibraryPermission() async -> Bool"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionManagerCACycfc",
+      "path": "AGPermissionManager.init()",
+      "kind": "swift.init",
+      "declaration": "@MainActor init()"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionsResultV",
+      "path": "AGPermissionsResult",
+      "kind": "swift.struct",
+      "declaration": "struct AGPermissionsResult"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionsResultV10allGrantedSbvp",
+      "path": "AGPermissionsResult.allGranted",
+      "kind": "swift.property",
+      "declaration": "var allGranted: Bool { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionsResultV10microphoneSbvp",
+      "path": "AGPermissionsResult.microphone",
+      "kind": "swift.property",
+      "declaration": "let microphone: Bool"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionsResultV12photoLibrarySbvp",
+      "path": "AGPermissionsResult.photoLibrary",
+      "kind": "swift.property",
+      "declaration": "let photoLibrary: Bool"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionsResultV17deniedPermissionsSaySSGvp",
+      "path": "AGPermissionsResult.deniedPermissions",
+      "kind": "swift.property",
+      "declaration": "var deniedPermissions: [String] { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGPermissionsResultV6cameraSbvp",
+      "path": "AGPermissionsResult.camera",
+      "kind": "swift.property",
+      "declaration": "let camera: Bool"
+    },
+    {
+      "id": "s:8AGCamera19AGRecordingProgressV",
+      "path": "AGRecordingProgress",
+      "kind": "swift.struct",
+      "declaration": "struct AGRecordingProgress"
+    },
+    {
+      "id": "s:8AGCamera19AGRecordingProgressV15elapsedDurationSdvp",
+      "path": "AGRecordingProgress.elapsedDuration",
+      "kind": "swift.property",
+      "declaration": "let elapsedDuration: TimeInterval"
+    },
+    {
+      "id": "s:8AGCamera19AGRecordingProgressV16durationFractionSdSgvp",
+      "path": "AGRecordingProgress.durationFraction",
+      "kind": "swift.property",
+      "declaration": "let durationFraction: Double?"
+    },
+    {
+      "id": "s:8AGCamera19AGRecordingProgressV16fileSizeFractionSdSgvp",
+      "path": "AGRecordingProgress.fileSizeFraction",
+      "kind": "swift.property",
+      "declaration": "let fileSizeFraction: Double?"
+    },
+    {
+      "id": "s:8AGCamera19AGRecordingProgressV8fileSizes5Int64Vvp",
+      "path": "AGRecordingProgress.fileSize",
+      "kind": "swift.property",
+      "declaration": "let fileSize: Int64"
+    },
+    {
+      "id": "s:8AGCamera19AGVideoDurationViewV",
+      "path": "AGVideoDurationView",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGVideoDurationView"
+    },
+    {
+      "id": "s:8AGCamera19AGVideoDurationViewV4bodyQrvp",
+      "path": "AGVideoDurationView.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera19AGVideoDurationViewV8durationACSS_tcfc",
+      "path": "AGVideoDurationView.init(duration:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(duration: String)"
+    },
+    {
+      "id": "s:8AGCamera20AGCapturePhotoButtonV",
+      "path": "AGCapturePhotoButton",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGCapturePhotoButton"
+    },
+    {
+      "id": "s:8AGCamera20AGCapturePhotoButtonV4bodyQrvp",
+      "path": "AGCapturePhotoButton.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera20AGCapturePhotoButtonV9onCaptureACyyYac_tcfc",
+      "path": "AGCapturePhotoButton.init(onCapture:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(onCapture: @escaping () async -> Void)"
+    },
+    {
+      "id": "s:8AGCamera20AGCaptureVideoButtonV",
+      "path": "AGCaptureVideoButton",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGCaptureVideoButton"
+    },
+    {
+      "id": "s:8AGCamera20AGCaptureVideoButtonV11isRecording9onCaptureACSb_yyYactcfc",
+      "path": "AGCaptureVideoButton.init(isRecording:onCapture:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(isRecording: Bool, onCapture: @escaping () async -> Void)"
+    },
+    {
+      "id": "s:8AGCamera20AGCaptureVideoButtonV4bodyQrvp",
+      "path": "AGCaptureVideoButton.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera20AGFocusIndicatorViewV",
+      "path": "AGFocusIndicatorView",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGFocusIndicatorView"
+    },
+    {
+      "id": "s:8AGCamera20AGFocusIndicatorViewV4bodyQrvp",
+      "path": "AGFocusIndicatorView.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera20AGFocusIndicatorViewVACycfc",
+      "path": "AGFocusIndicatorView.init()",
+      "kind": "swift.init",
+      "declaration": "nonisolated init()"
+    },
+    {
+      "id": "s:8AGCamera20AGPhotoCaptureResultO",
+      "path": "AGPhotoCaptureResult",
+      "kind": "swift.enum",
+      "declaration": "enum AGPhotoCaptureResult"
+    },
+    {
+      "id": "s:8AGCamera20AGPhotoCaptureResultO4liveyAcA011AGLivePhotoC0VcACmF",
+      "path": "AGPhotoCaptureResult.live(_:)",
+      "kind": "swift.enum.case",
+      "declaration": "case live(AGLivePhotoCapture)"
+    },
+    {
+      "id": "s:8AGCamera20AGPhotoCaptureResultO5stillyAC10Foundation4DataVcACmF",
+      "path": "AGPhotoCaptureResult.still(_:)",
+      "kind": "swift.enum.case",
+      "declaration": "case still(Data)"
+    },
+    {
+      "id": "s:8AGCamera20AGSwitchCameraButtonV",
+      "path": "AGSwitchCameraButton",
+      "kind": "swift.struct",
+      "declaration": "@MainActor struct AGSwitchCameraButton"
+    },
+    {
+      "id": "s:8AGCamera20AGSwitchCameraButtonV4bodyQrvp",
+      "path": "AGSwitchCameraButton.body",
+      "kind": "swift.property",
+      "declaration": "@MainActor var body: some View { get }"
+    },
+    {
+      "id": "s:8AGCamera20AGSwitchCameraButtonV8onSwitchACyyYac_tcfc",
+      "path": "AGSwitchCameraButton.init(onSwitch:)",
+      "kind": "swift.init",
+      "declaration": "@MainActor init(onSwitch: @escaping () async -> Void)"
+    },
+    {
+      "id": "s:8AGCamera20AGTapToFocusBehaviorO",
+      "path": "AGTapToFocusBehavior",
+      "kind": "swift.enum",
+      "declaration": "enum AGTapToFocusBehavior"
+    },
+    {
+      "id": "s:8AGCamera20AGTapToFocusBehaviorO16focusAndExposureyA2CmF",
+      "path": "AGTapToFocusBehavior.focusAndExposure",
+      "kind": "swift.enum.case",
+      "declaration": "case focusAndExposure"
+    },
+    {
+      "id": "s:8AGCamera20AGTapToFocusBehaviorO4noneyA2CmF",
+      "path": "AGTapToFocusBehavior.none",
+      "kind": "swift.enum.case",
+      "declaration": "case none"
+    },
+    {
+      "id": "s:8AGCamera20AGTapToFocusBehaviorO9focusOnlyyA2CmF",
+      "path": "AGTapToFocusBehavior.focusOnly",
+      "kind": "swift.enum.case",
+      "declaration": "case focusOnly"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingCompletionO",
+      "path": "AGRecordingCompletion",
+      "kind": "swift.enum",
+      "declaration": "enum AGRecordingCompletion"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingCompletionO6failedyAcA11CameraErrorOcACmF",
+      "path": "AGRecordingCompletion.failed(_:)",
+      "kind": "swift.enum.case",
+      "declaration": "case failed(CameraError)"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingCompletionO8finishedyAcA15AGCaptureResultV_AA0B10StopReasonOtcACmF",
+      "path": "AGRecordingCompletion.finished(_:reason:)",
+      "kind": "swift.enum.case",
+      "declaration": "case finished(AGCaptureResult, reason: AGRecordingStopReason)"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingCompletionO9cancelledyA2CmF",
+      "path": "AGRecordingCompletion.cancelled",
+      "kind": "swift.enum.case",
+      "declaration": "case cancelled"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingStopReasonO",
+      "path": "AGRecordingStopReason",
+      "kind": "swift.enum",
+      "declaration": "enum AGRecordingStopReason"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingStopReasonO13durationLimityA2CmF",
+      "path": "AGRecordingStopReason.durationLimit",
+      "kind": "swift.enum.case",
+      "declaration": "case durationLimit"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingStopReasonO13fileSizeLimityA2CmF",
+      "path": "AGRecordingStopReason.fileSizeLimit",
+      "kind": "swift.enum.case",
+      "declaration": "case fileSizeLimit"
+    },
+    {
+      "id": "s:8AGCamera21AGRecordingStopReasonO4useryA2CmF",
+      "path": "AGRecordingStopReason.user",
+      "kind": "swift.enum.case",
+      "declaration": "case user"
+    },
+    {
+      "id": "s:8AGCamera22AGRecordingAudioPolicyO",
+      "path": "AGRecordingAudioPolicy",
+      "kind": "swift.enum",
+      "declaration": "enum AGRecordingAudioPolicy"
+    },
+    {
+      "id": "s:8AGCamera22AGRecordingAudioPolicyO8disabledyA2CmF",
+      "path": "AGRecordingAudioPolicy.disabled",
+      "kind": "swift.enum.case",
+      "declaration": "case disabled"
+    },
+    {
+      "id": "s:8AGCamera22AGRecordingAudioPolicyO8optionalyA2CmF",
+      "path": "AGRecordingAudioPolicy.optional",
+      "kind": "swift.enum.case",
+      "declaration": "case optional"
+    },
+    {
+      "id": "s:8AGCamera22AGRecordingAudioPolicyO8requiredyA2CmF",
+      "path": "AGRecordingAudioPolicy.required",
+      "kind": "swift.enum.case",
+      "declaration": "case required"
+    },
+    {
+      "id": "s:8AGCamera23AGSessionPresetFallbackO",
+      "path": "AGSessionPresetFallback",
+      "kind": "swift.enum",
+      "declaration": "enum AGSessionPresetFallback"
+    },
+    {
+      "id": "s:8AGCamera23AGSessionPresetFallbackO7presetsyACSaySo016AVCaptureSessionC0aGcACmF",
+      "path": "AGSessionPresetFallback.presets(_:)",
+      "kind": "swift.enum.case",
+      "declaration": "case presets([AVCaptureSession.Preset])"
+    },
+    {
+      "id": "s:8AGCamera23AGSessionPresetFallbackO8disabledyA2CmF",
+      "path": "AGSessionPresetFallback.disabled",
+      "kind": "swift.enum.case",
+      "declaration": "case disabled"
+    },
+    {
+      "id": "s:8AGCamera23AGSessionPresetFallbackO9automaticyA2CmF",
+      "path": "AGSessionPresetFallback.automatic",
+      "kind": "swift.enum.case",
+      "declaration": "case automatic"
+    }
+  ],
+  "relationships": [
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A12CapabilitiesV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A13ConfigurationV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A13ConfigurationV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A13FallbackEventV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A13FallbackEventV",
+      "target": "s:s12IdentifiableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A13FallbackEventV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A13FallbackEventV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A15AppliedSettingsV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A15AppliedSettingsV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A15AppliedSettingsV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A17ErrorPresentationO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A17ErrorPresentationO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A17ErrorPresentationO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A17ErrorPresentationO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4GridO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4GridO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4GridO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4GridO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4GridO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4ViewV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4ViewV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A4ViewV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A7SettingO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A7SettingO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A7SettingO",
+      "target": "s:SY"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A7SettingO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A7SettingO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A7SettingO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A8FallbackO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A8FallbackO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A8FallbackO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera0A8FallbackO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera11CameraErrorO",
+      "target": "s:10Foundation14LocalizedErrorP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera11CameraErrorO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera11CameraErrorO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera11CameraErrorO",
+      "target": "s:s5ErrorP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera11CameraErrorO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera12AGOutputTypeO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera12AGOutputTypeO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera12AGOutputTypeO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera12AGOutputTypeO",
+      "target": "s:s12IdentifiableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera12AGOutputTypeO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera12AGOutputTypeO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGCaptureKindO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGCaptureKindO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGCaptureKindO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGCaptureKindO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:SY"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:s12IdentifiableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera13AGPhotoFormatO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGCaptureResultV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGCaptureResultV",
+      "target": "s:s12IdentifiableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGCaptureResultV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGCaptureResultV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoModeO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoModeO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoModeO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoModeO",
+      "target": "s:s12IdentifiableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoModeO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoModeO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoViewV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoViewV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera15AGLivePhotoViewV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera17AGCaptureMetadataV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera17AGCaptureMetadataV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera17AGCaptureMetadataV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera17AGRecordingLimitsV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera17AGRecordingLimitsV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera17AGRecordingLimitsV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGLivePhotoCaptureV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGLivePhotoCaptureV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGLivePhotoCaptureV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:SY"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:s12IdentifiableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGPhotoAspectRatioO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGSZoomControlViewV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGSZoomControlViewV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera18AGSZoomControlViewV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGInputPickerButtonV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGInputPickerButtonV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGInputPickerButtonV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionManagerC",
+      "target": "s:11Observation10ObservableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionManagerC",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionManagerC",
+      "target": "s:s8CopyableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionManagerC",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionManagerC",
+      "target": "s:s9EscapableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionsResultV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGPermissionsResultV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGRecordingProgressV",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGRecordingProgressV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGRecordingProgressV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGVideoDurationViewV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGVideoDurationViewV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera19AGVideoDurationViewV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGCapturePhotoButtonV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGCapturePhotoButtonV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGCapturePhotoButtonV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGCaptureVideoButtonV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGCaptureVideoButtonV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGCaptureVideoButtonV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGFocusIndicatorViewV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGFocusIndicatorViewV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGFocusIndicatorViewV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGPhotoCaptureResultO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGPhotoCaptureResultO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGPhotoCaptureResultO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGSwitchCameraButtonV",
+      "target": "s:7SwiftUI4ViewP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGSwitchCameraButtonV",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGSwitchCameraButtonV",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGTapToFocusBehaviorO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGTapToFocusBehaviorO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGTapToFocusBehaviorO",
+      "target": "s:s12CaseIterableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGTapToFocusBehaviorO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera20AGTapToFocusBehaviorO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingCompletionO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingCompletionO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingCompletionO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingStopReasonO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingStopReasonO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingStopReasonO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera21AGRecordingStopReasonO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera22AGRecordingAudioPolicyO",
+      "target": "s:SH"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera22AGRecordingAudioPolicyO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera22AGRecordingAudioPolicyO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera22AGRecordingAudioPolicyO",
+      "target": "s:s8SendableP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera23AGSessionPresetFallbackO",
+      "target": "s:SQ"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera23AGSessionPresetFallbackO",
+      "target": "s:s16SendableMetatypeP"
+    },
+    {
+      "kind": "conformsTo",
+      "source": "s:8AGCamera23AGSessionPresetFallbackO",
+      "target": "s:s8SendableP"
+    }
+  ]
+}

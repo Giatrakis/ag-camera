@@ -13,6 +13,14 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+        0A6C4D810000000000000003 /* Device test host proxy */ = {
+            isa = PBXContainerItemProxy;
+            containerPortal = FAD35EE42EB4E2F0004AF78D;
+            proxyType = 1;
+            remoteGlobalIDString = FAD35F122EB4E8E9004AF78D;
+            remoteInfo = "ag-camera-app";
+        };
+
 		FAD35EFA2EB4E2F0004AF78D /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FAD35EE42EB4E2F0004AF78D /* Project object */;
@@ -50,6 +58,12 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+        0A6C4D810000000000000002 /* Examples/Integration */ = {
+            isa = PBXFileSystemSynchronizedRootGroup;
+            path = Examples/Integration;
+            sourceTree = "<group>";
+        };
+
 		0A6C4D810000000000000001 /* Tests/AGCameraTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Tests/AGCameraTests;
@@ -100,6 +114,7 @@
 				FAE0B3D52EBADCB000021FC6 /* Sources */,
 				0A6C4D810000000000000001 /* Tests/AGCameraTests */,
 				FAD35F142EB4E8E9004AF78D /* Examples/AGCameraDemo */,
+                0A6C4D810000000000000002 /* Examples/Integration */,
 				FAD35EEE2EB4E2F0004AF78D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -162,6 +177,7 @@
 			);
 			dependencies = (
 				FAD35EFB2EB4E2F0004AF78D /* PBXTargetDependency */,
+                0A6C4D810000000000000004 /* Device test host dependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0A6C4D810000000000000001 /* Tests/AGCameraTests */,
@@ -189,6 +205,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				FAD35F142EB4E8E9004AF78D /* Examples/AGCameraDemo */,
+                0A6C4D810000000000000002 /* Examples/Integration */,
 			);
 			name = "ag-camera-app";
 			packageProductDependencies = (
@@ -290,6 +307,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+        0A6C4D810000000000000004 /* Device test host dependency */ = {
+            isa = PBXTargetDependency;
+            target = FAD35F122EB4E8E9004AF78D;
+            targetProxy = 0A6C4D810000000000000003;
+        };
+
 		FAD35EFB2EB4E2F0004AF78D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FAD35EEC2EB4E2F0004AF78D /* ag-camera */;
@@ -505,6 +528,8 @@
 		FAD35F052EB4E2F0004AF78D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+                "TEST_HOST[sdk=iphoneos*]" = "$(BUILT_PRODUCTS_DIR)/ag-camera-app.app/ag-camera-app";
+                "BUNDLE_LOADER[sdk=iphoneos*]" = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = S977N486XJ;
@@ -524,6 +549,8 @@
 		FAD35F062EB4E2F0004AF78D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+                "TEST_HOST[sdk=iphoneos*]" = "$(BUILT_PRODUCTS_DIR)/ag-camera-app.app/ag-camera-app";
+                "BUNDLE_LOADER[sdk=iphoneos*]" = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = S977N486XJ;

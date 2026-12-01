@@ -171,7 +171,7 @@ extension AGCameraView {
     }
 
     /// Prefer the requested focus mode, falling back to a supported mode by default.
-    public func defaultFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGFocusModeFallback? = nil) -> Self {
+    public func defaultFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGCameraFallback? = nil) -> Self {
         setting(\.defaultFocusMode, value: mode, setting: .focusMode,
                 fallback: fallback.map { $0 == .disabled ? .disabled : .automatic })
             .overriding(\.focusModeFallback, with: fallback ?? .automatic)

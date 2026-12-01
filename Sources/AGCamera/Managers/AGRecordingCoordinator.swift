@@ -33,6 +33,7 @@ final class AGRecordingCoordinator {
     private(set) var recordingOutput: AGRecordingOutputSettings?
     private(set) var recordingAudioEnabled = false
     private var activeRecordingLimits = AGRecordingLimits()
+    var isCancellingRecording: Bool { recordingCancellationTask != nil }
 
     init(backend: any AGRecordingBackend, configuration: AGCameraConfigurationStore,
          captureState: AGCameraCaptureState, events: AGCameraEventHub, log: AGCameraLog,

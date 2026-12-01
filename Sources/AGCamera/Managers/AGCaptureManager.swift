@@ -18,6 +18,7 @@ class AGCaptureManager: NSObject {
     private var photoCaptureTask: Task<AGPhotoCaptureResult, Error>?
     private var isLivePhotoCapture = false
     private var photoReadinessCoordinator: AVCapturePhotoOutputReadinessCoordinator?
+    private var photoRotationCoordinator: AVCaptureDevice.RotationCoordinator?
     private var videoRecordingStartTask: Task<URL, Error>?
     private var videoRecordingStopTask: Task<URL, Error>?
 
@@ -58,12 +59,38 @@ class AGCaptureManager: NSObject {
     }
 
     func startMonitoringPhotoReadiness() {
+        updatePhotoRotationCoordinator()
         guard photoReadinessCoordinator == nil,
               let output = sessionManager.photoOutput else { return }
         let coordinator = AVCapturePhotoOutputReadinessCoordinator(photoOutput: output)
         photoReadinessCoordinator = coordinator
         coordinator.delegate = self
         onPhotoReadinessChanged?(coordinator.captureReadiness)
+    }
+
+    /// Keep a coordinator alive so capture uses physical orientation even in a portrait-locked UI.
+    func updatePhotoRotationCoordinator() {
+        guard let device = sessionManager.currentDevice else {
+            photoRotationCoordinator = nil
+            return
+        }
+        guard photoRotationCoordinator?.device?.uniqueID != device.uniqueID else { return }
+        photoRotationCoordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
+    }
+
+    private func applyPhotoRotation(to output: AVCapturePhotoOutput) {
+        updatePhotoRotationCoordinator()
+        guard let coordinator = photoRotationCoordinator,
+              let connection = output.connection(with: .video) else { return }
+        // Snapshot at shutter time. Later device movement must not reorient this capture.
+        let angle = coordinator.videoRotationAngleForHorizonLevelCapture
+        let rounded = ((angle / 90).rounded() * 90).truncatingRemainder(dividingBy: 360)
+        let rotation = rounded < 0 ? rounded + 360 : rounded
+        guard connection.isVideoRotationAngleSupported(rotation) else {
+            log.warning("Photo rotation is unsupported: \(rotation) degrees", category: "CaptureManager")
+            return
+        }
+        connection.videoRotationAngle = rotation
     }
 
     func capturePhoto() async throws -> Data {
@@ -135,6 +162,7 @@ class AGCaptureManager: NSObject {
 
                 photoSettings.flashMode = resolvedFlash
 
+                self.applyPhotoRotation(to: photoOutput)
                 self.photoReadinessCoordinator?.startTrackingCaptureRequest(using: photoSettings)
                 photoOutput.capturePhoto(with: photoSettings, delegate: self)
             }

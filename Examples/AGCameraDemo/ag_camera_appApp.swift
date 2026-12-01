@@ -11,7 +11,15 @@ import SwiftUI
 struct ag_camera_appApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            NavigationStack {
+                List {
+                    NavigationLink("1. Built-in controls", destination: BuiltInCameraExample())
+                    NavigationLink("2. Custom controls and errors", destination: CustomCameraExample())
+                    NavigationLink("3. Video limits and cancellation", destination: LimitedVideoExample())
+                    NavigationLink("Advanced demo and settings", destination: ContentView())
+                }
+                .navigationTitle("AGCamera examples")
+            }
         }
     }
 }

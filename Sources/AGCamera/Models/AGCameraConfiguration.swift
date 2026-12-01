@@ -13,7 +13,7 @@ public struct AGCameraConfiguration {
         fallbackOverrides[setting] ?? fallback
     }
 
-    var effectiveFocusModeFallback: AGFocusModeFallback {
+    var effectiveFocusModeFallback: AGCameraFallback {
         fallbackPolicy(for: .focusMode) == .disabled ? .disabled : focusModeFallback
     }
 
@@ -42,7 +42,7 @@ public struct AGCameraConfiguration {
     public var maxBackZoomFactor: CGFloat
     public var mirrorFrontCamera: Bool
     public var torchLevel: Float
-    public var focusModeFallback: AGFocusModeFallback
+    public var focusModeFallback: AGCameraFallback
     public var defaultFocusMode: AVCaptureDevice.FocusMode
     public var defaultExposureMode: AVCaptureDevice.ExposureMode
     public var photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization
@@ -76,7 +76,7 @@ public struct AGCameraConfiguration {
         mirrorFrontCamera: Bool = true,
         torchLevel: Float = 1.0,
         defaultFocusMode: AVCaptureDevice.FocusMode = .continuousAutoFocus,
-        focusModeFallback: AGFocusModeFallback = .automatic,
+        focusModeFallback: AGCameraFallback = .automatic,
         defaultExposureMode: AVCaptureDevice.ExposureMode = .continuousAutoExposure,
         photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization = .quality,
         photoFormat: AGPhotoFormat = .automatic,
@@ -118,6 +118,12 @@ public struct AGCameraConfiguration {
         self.videoFrameRate = videoFrameRate
         self.videoCodec = videoCodec
         self.enableLogging = enableLogging
+    }
+
+    func normalizedDefaults(log: AGCameraLog) throws -> AGCameraConfiguration {
+        var defaults = self
+        try defaults.normalizeNumericSettings(log: log)
+        return defaults
     }
 
     mutating func normalizeNumericSettings(log: AGCameraLog) throws {

@@ -137,7 +137,7 @@ struct ContentView: View {
                 } label: {
                     Label("Rotate", systemImage: "camera.rotate")
                 }
-                .disabled(!cameraManager.isSessionRunning || cameraManager.isPreparingVideoRecording)
+                .disabled(!cameraManager.isSessionRunning || cameraManager.isPreparingVideoRecording || cameraManager.isFinalizingRecording)
             }
             .buttonStyle(.plain)
             .foregroundStyle(.white)

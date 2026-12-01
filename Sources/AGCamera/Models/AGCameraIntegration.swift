@@ -44,6 +44,8 @@ public struct AGCameraAppliedSettings: Equatable, Sendable {
     public let zoomFactor: Double
     public let flashMode: AVCaptureDevice.FlashMode
     public let torchEnabled: Bool
+    public let torchLevel: Float
+    public let photoQualityPrioritization: AVCapturePhotoOutput.QualityPrioritization
     /// Effective request selection; `.automatic` delegates encoding to AVFoundation.
     public let photoFormat: AGPhotoFormat
     public let lastCaptureMetadata: AGCaptureMetadata?
