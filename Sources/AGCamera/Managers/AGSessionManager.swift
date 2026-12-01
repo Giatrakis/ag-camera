@@ -27,8 +27,14 @@ private struct QueuedRecordingOutputs: @unchecked Sendable {
 @MainActor
 final class AGSessionManager {
     private let worker: CameraSessionWorker
+    private let log: AGCameraLog
     private let permissionManager: AGPermissionManager
     private var isSwitchingCamera = false
+
+    func appliedSettings(flash: AVCaptureDevice.FlashMode, format: AGPhotoFormat, livePhoto: AGLivePhotoMode,
+                         audio: Bool, output: AGRecordingOutputSettings?, captureMetadata: AGCaptureMetadata?) -> AGCameraAppliedSettings? {
+        worker.appliedSettings(flash: flash, format: format, livePhoto: livePhoto, audio: audio, output: output, captureMetadata: captureMetadata)
+    }
 
     var captureSession: AVCaptureSession { worker.captureSession }
     var videoDeviceInput: AVCaptureDeviceInput? { worker.videoDeviceInput }
@@ -43,6 +49,7 @@ final class AGSessionManager {
     var capabilities: AGCameraCapabilities? { worker.capabilities }
 
     init(permissionManager: AGPermissionManager, log: AGCameraLog) {
+        self.log = log
         self.permissionManager = permissionManager
         self.worker = CameraSessionWorker(log: log)
     }
@@ -81,13 +88,15 @@ final class AGSessionManager {
         videoOutput: AVCaptureVideoDataOutput,
         audioOutput: AVCaptureAudioDataOutput,
         mirrorFrontCamera: Bool,
-        mirrorFallback: AGCameraFallback = .automatic
+        mirrorFallback: AGCameraFallback = .automatic,
+        includeAudio: Bool = true
     ) async throws {
         try await worker.prepareVideoRecording(
             videoOutput: videoOutput,
             audioOutput: audioOutput,
             mirrorFrontCamera: mirrorFrontCamera,
-            mirrorFallback: mirrorFallback
+            mirrorFallback: mirrorFallback,
+            includeAudio: includeAudio
         )
     }
 
@@ -121,13 +130,16 @@ final class AGSessionManager {
 
     func setFrameRate(fps: Int32, fallback: AGCameraFallback = .automatic) async throws {
         if fallback == .disabled { try CameraError.validatePositive(Double(fps), name: "Video Frame Rate") }
-        try await performDeviceOperation(operationName: "Frame Rate Change") { device, _ in
+        try await performDeviceOperation(operationName: "Frame Rate Change") { [log] device, _ in
             if device.isAutoVideoFrameRateEnabled {
-                if fallback == .automatic { return }
+                if fallback == .automatic {
+                    log.fallback(setting: "Video Frame Rate", requested: String(fps), applied: "Automatic", reason: "Automatic video frame rate is enabled.")
+                    return
+                }
                 throw CameraError.operationFailed(operation: "Frame Rate Change", reason: "Automatic video frame rate is enabled. Disable it before requesting a fixed frame rate.")
             }
             let ranges = device.activeFormat.videoSupportedFrameRateRanges.map { $0.minFrameRate...$0.maxFrameRate }
-            let selected = try fallback.frameRate(Double(fps), ranges: ranges)
+            let selected = try fallback.frameRate(Double(fps), ranges: ranges, log: log)
             try device.lockForConfiguration()
             defer { device.unlockForConfiguration() }
             let duration = CMTime(seconds: 1 / selected, preferredTimescale: 1_000_000_000)
@@ -198,6 +210,22 @@ private final class CameraSessionWorker: @unchecked Sendable {
 
     init(log: AGCameraLog) {
         self.log = log
+    }
+
+    func appliedSettings(flash: AVCaptureDevice.FlashMode, format: AGPhotoFormat, livePhoto: AGLivePhotoMode,
+                         audio: Bool, output: AGRecordingOutputSettings?, captureMetadata: AGCaptureMetadata?) -> AGCameraAppliedSettings? {
+        queue.sync {
+            guard let device = storedCurrentDevice, storedIsConfigured else { return nil }
+            let seconds = device.activeVideoMinFrameDuration.seconds
+            return AGCameraAppliedSettings(cameraPosition: storedCurrentPosition, sessionPreset: captureSession.sessionPreset,
+                focusMode: device.focusMode, exposureMode: device.exposureMode,
+                videoFrameRate: !device.isAutoVideoFrameRateEnabled && seconds.isFinite && seconds > 0 ? 1 / seconds : nil,
+                automaticVideoFrameRate: device.isAutoVideoFrameRateEnabled,
+                zoomFactor: Double(device.videoZoomFactor * device.displayVideoZoomFactorMultiplier),
+                flashMode: flash, torchEnabled: device.torchMode == .on, photoFormat: format,
+                lastCaptureMetadata: captureMetadata, livePhotoMode: livePhoto,
+                recordingAudioEnabled: audio, recordingWidth: output?.width, recordingHeight: output?.height, recordingCodec: output?.codec)
+        }
     }
 
     var videoDeviceInput: AVCaptureDeviceInput? { queue.sync { storedVideoDeviceInput } }
@@ -273,7 +301,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
                         do { try self.setupAudioInput() }
                         catch {
                             if livePhotoFallback == .disabled { throw error }
-                            self.log.warning("Live Photo audio unavailable; continuing with still photos", category: "Fallback")
+                            self.log.fallback(setting: "Live Photo Audio", requested: "Enabled", applied: "Disabled", reason: error.localizedDescription)
                         }
                     }
                     try self.setupPhotoOutput()
@@ -304,77 +332,58 @@ private final class CameraSessionWorker: @unchecked Sendable {
     }
 
     func prepareVideoRecording(
-        videoOutput: AVCaptureVideoDataOutput,
-        audioOutput: AVCaptureAudioDataOutput,
-        mirrorFrontCamera: Bool,
-        mirrorFallback: AGCameraFallback = .automatic
+        videoOutput: AVCaptureVideoDataOutput, audioOutput: AVCaptureAudioDataOutput,
+        mirrorFrontCamera: Bool, mirrorFallback: AGCameraFallback = .automatic, includeAudio: Bool = true
     ) async throws {
         let outputs = QueuedRecordingOutputs(video: videoOutput, audio: audioOutput)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
-                guard self.storedIsConfigured else {
-                    continuation.resume(throwing: CameraError.sessionNotConfigured)
-                    return
-                }
-                guard self.storedAudioDeviceInput == nil || self.storedRecordingVideoOutput == nil || self.storedRecordingAudioOutput == nil else {
-                    if self.storedRecordingVideoOutput?.connection(with: .video) != nil,
-                       self.storedRecordingAudioOutput?.connection(with: .audio) != nil {
-                        continuation.resume()
-                    } else {
-                        continuation.resume(throwing: CameraError.operationFailed(operation: "Recording Setup", reason: "The video or audio capture connection is missing. Reopen the camera and try again."))
-                    }
-                    return
-                }
-
-                let hadAudioInput = self.storedAudioDeviceInput != nil
-                let hadVideoOutput = self.storedRecordingVideoOutput != nil
-                let hadAudioOutput = self.storedRecordingAudioOutput != nil
+                guard self.storedIsConfigured else { continuation.resume(throwing: CameraError.sessionNotConfigured); return }
+                let oldAudioInput = self.storedAudioDeviceInput
+                let oldAudioOutput = self.storedRecordingAudioOutput
+                let oldVideoOutput = self.storedRecordingVideoOutput
+                let oldSuspended = self.storedPhotoOutput?.isLivePhotoCaptureSuspended
                 self.captureSession.beginConfiguration()
-                var configurationOpen = true
+                var open = true
                 do {
-                    try self.setupAudioInput()
-                    try self.setupRecordingVideoOutput(outputs.video)
-                    try self.setupRecordingAudioOutput(outputs.audio)
-                    self.captureSession.commitConfiguration()
-                    configurationOpen = false
-                    guard self.storedRecordingVideoOutput?.connection(with: .video) != nil,
-                          self.storedRecordingAudioOutput?.connection(with: .audio) != nil else {
-                        self.captureSession.beginConfiguration()
-                        if !hadAudioInput, let input = self.storedAudioDeviceInput {
-                            self.captureSession.removeInput(input)
-                            self.storedAudioDeviceInput = nil
-                        }
-                        if !hadVideoOutput, let output = self.storedRecordingVideoOutput {
-                            self.captureSession.removeOutput(output)
-                            self.storedRecordingVideoOutput = nil
-                        }
-                        if !hadAudioOutput, let output = self.storedRecordingAudioOutput {
-                            self.captureSession.removeOutput(output)
-                            self.storedRecordingAudioOutput = nil
-                        }
-                        self.captureSession.commitConfiguration()
-                        continuation.resume(throwing: CameraError.operationFailed(operation: "Recording Setup", reason: "The video or audio capture connection is missing. Reopen the camera and try again."))
-                        return
+                    if includeAudio {
+                        try self.setupAudioInput()
+                        try self.setupRecordingAudioOutput(outputs.audio)
+                    } else {
+                        if let input = self.storedAudioDeviceInput { self.captureSession.removeInput(input); self.storedAudioDeviceInput = nil }
+                        if let output = self.storedRecordingAudioOutput { self.captureSession.removeOutput(output); self.storedRecordingAudioOutput = nil }
+                        if self.storedPhotoOutput?.isLivePhotoCaptureEnabled == true { self.storedPhotoOutput?.isLivePhotoCaptureSuspended = true }
                     }
-                    try self.configureVideoMirroringOnQueue(
-                        for: self.storedCurrentPosition,
-                        mirrorFrontCamera: mirrorFrontCamera,
-                        fallback: mirrorFallback
-                    )
+                    try self.setupRecordingVideoOutput(outputs.video)
+                    self.captureSession.commitConfiguration(); open = false
+                    guard self.storedRecordingVideoOutput?.connection(with: .video) != nil,
+                          !includeAudio || self.storedRecordingAudioOutput?.connection(with: .audio) != nil else {
+                        throw CameraError.operationFailed(operation: "Recording Setup", reason: "A required video or audio capture connection is missing.")
+                    }
+                    try self.configureVideoMirroringOnQueue(for: self.storedCurrentPosition, mirrorFrontCamera: mirrorFrontCamera, fallback: mirrorFallback)
                     continuation.resume()
                 } catch {
-                    if !configurationOpen { self.captureSession.beginConfiguration() }
-                    if !hadAudioInput, let input = self.storedAudioDeviceInput {
-                        self.captureSession.removeInput(input)
-                        self.storedAudioDeviceInput = nil
+                    if !open { self.captureSession.beginConfiguration() }
+                    if self.storedRecordingVideoOutput !== oldVideoOutput {
+                        if let output = self.storedRecordingVideoOutput { self.captureSession.removeOutput(output) }
+                        self.storedRecordingVideoOutput = oldVideoOutput
                     }
-                    if !hadVideoOutput, let output = self.storedRecordingVideoOutput {
-                        self.captureSession.removeOutput(output)
-                        self.storedRecordingVideoOutput = nil
-                    }
-                    if !hadAudioOutput, let output = self.storedRecordingAudioOutput {
-                        self.captureSession.removeOutput(output)
+                    if self.storedRecordingAudioOutput !== oldAudioOutput {
+                        if let output = self.storedRecordingAudioOutput { self.captureSession.removeOutput(output) }
                         self.storedRecordingAudioOutput = nil
+                        if let output = oldAudioOutput, self.captureSession.canAddOutput(output) {
+                            self.captureSession.addOutput(output); self.storedRecordingAudioOutput = output
+                        }
+                    }
+                    if self.storedAudioDeviceInput !== oldAudioInput {
+                        if let input = self.storedAudioDeviceInput { self.captureSession.removeInput(input) }
+                        self.storedAudioDeviceInput = nil
+                        if let input = oldAudioInput, self.captureSession.canAddInput(input) {
+                            self.captureSession.addInput(input); self.storedAudioDeviceInput = input
+                        }
+                    }
+                    if let oldSuspended, self.storedPhotoOutput?.isLivePhotoCaptureEnabled == true {
+                        self.storedPhotoOutput?.isLivePhotoCaptureSuspended = oldSuspended
                     }
                     self.captureSession.commitConfiguration()
                     continuation.resume(throwing: error)
@@ -503,7 +512,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
                 self.captureSession.canSetSessionPreset($0)
             }
             if resolved != preset {
-                log.warning("Session preset \(preset.rawValue) unsupported; using \(resolved.rawValue)", category: "SessionWorker")
+                log.fallback(setting: "Session Preset", requested: preset.agDisplayName, applied: resolved.agDisplayName, reason: "The requested preset is unsupported by the current camera and outputs.")
             }
             return resolved
         } catch {
@@ -780,7 +789,7 @@ private final class CameraSessionWorker: @unchecked Sendable {
             guard connection.isVideoMirroringSupported else {
                 if connection.isVideoMirrored != shouldMirror {
                     if fallback == .disabled { throw CameraError.unsupportedSetting(name: "Video Mirroring", value: String(shouldMirror)) }
-                    log.warning("Video mirroring unavailable; keeping the connection's current orientation", category: "Fallback")
+                    log.fallback(setting: "Video Mirroring", requested: String(shouldMirror), applied: String(connection.isVideoMirrored), reason: "Mirroring is unsupported by this connection.")
                 }
                 continue
             }

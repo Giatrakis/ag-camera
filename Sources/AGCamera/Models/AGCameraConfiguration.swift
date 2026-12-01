@@ -3,6 +3,9 @@ import AVFoundation
 
 @MainActor
 public struct AGCameraConfiguration {
+    public var errorPresentation: AGCameraErrorPresentation
+    public var recordingAudio: AGRecordingAudioPolicy
+    public var recordingLimits: AGRecordingLimits
     public var fallback: AGCameraFallback
     public var fallbackOverrides: [AGCameraSetting: AGCameraFallback]
 
@@ -53,6 +56,9 @@ public struct AGCameraConfiguration {
     public var enableLogging: Bool
 
     public init(
+        errorPresentation: AGCameraErrorPresentation = .alert,
+        recordingAudio: AGRecordingAudioPolicy = .required,
+        recordingLimits: AGRecordingLimits = .init(),
         fallback: AGCameraFallback = .automatic,
         fallbackOverrides: [AGCameraSetting: AGCameraFallback] = [:],
         handlePermissions: Bool = true,
@@ -82,6 +88,9 @@ public struct AGCameraConfiguration {
         videoCodec: AVVideoCodecType? = nil,
         enableLogging: Bool = true
     ) {
+        self.errorPresentation = errorPresentation
+        self.recordingAudio = recordingAudio
+        self.recordingLimits = recordingLimits
         self.fallback = fallback
         self.fallbackOverrides = fallbackOverrides
         self.handlePermissions = handlePermissions

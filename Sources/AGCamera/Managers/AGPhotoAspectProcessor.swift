@@ -3,13 +3,17 @@ import Foundation
 import ImageIO
 
 enum AGPhotoAspectProcessor {
-    static func crop(_ data: Data, to aspectRatio: AGPhotoAspectRatio, fallback: AGCameraFallback = .disabled) throws -> Data {
+    static func crop(_ data: Data, to aspectRatio: AGPhotoAspectRatio, fallback: AGCameraFallback = .disabled, log: AGCameraLog? = nil) throws -> Data {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
               let type = CGImageSourceGetType(source) else {
             throw CameraError.operationFailed(operation: "Photo Processing", reason: "The captured photo data could not be decoded. Capture another photo and try again.")
         }
 
+        func originalPhoto(reason: String) -> Data {
+            log?.fallback(setting: "Photo Aspect Ratio", requested: aspectRatio.title, applied: "Original dimensions", reason: reason)
+            return data
+        }
         let width = image.width
         let height = image.height
         let targetRatio = width >= height
@@ -29,13 +33,13 @@ enum AGPhotoAspectProcessor {
             height: cropHeight
         )
         guard let cropped = image.cropping(to: rect) else {
-            if fallback == .automatic { return data }
+            if fallback == .automatic { return originalPhoto(reason: "Cropping failed.") }
             throw CameraError.operationFailed(operation: "Photo Processing", reason: "The photo could not be cropped to the selected aspect ratio. Choose another aspect ratio and try again.")
         }
 
         let output = NSMutableData()
         guard let imageDestination = CGImageDestinationCreateWithData(output, type, 1, nil) else {
-            if fallback == .automatic { return data }
+            if fallback == .automatic { return originalPhoto(reason: "An image encoder is unavailable.") }
             throw CameraError.operationFailed(operation: "Photo Processing", reason: "An encoder is unavailable for this photo format. Choose another photo format and try again.")
         }
         var properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any] ?? [:]
@@ -49,7 +53,7 @@ enum AGPhotoAspectProcessor {
         }
         CGImageDestinationAddImage(imageDestination, cropped, properties as CFDictionary)
         guard CGImageDestinationFinalize(imageDestination) else {
-            if fallback == .automatic { return data }
+            if fallback == .automatic { return originalPhoto(reason: "Encoding the cropped image failed.") }
             throw CameraError.operationFailed(operation: "Photo Processing", reason: "The cropped photo could not be encoded. Capture another photo or choose another format.")
         }
         return output as Data

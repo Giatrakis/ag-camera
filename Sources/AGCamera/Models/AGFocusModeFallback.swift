@@ -18,13 +18,13 @@ public enum AGFocusModeFallback: Sendable, Equatable {
         for mode in [requested] + alternatives where checked.insert(mode.rawValue).inserted {
             if isSupported(mode) {
                 if mode != requested {
-                    log?.warning("Focus mode \(requested.agDisplayName) unsupported; using \(mode.agDisplayName)", category: "FocusMode")
+                    log?.fallback(setting: "Focus Mode", requested: requested.agDisplayName, applied: mode.agDisplayName, reason: "The requested focus mode is unsupported.")
                 }
                 return mode
             }
         }
         if self == .automatic {
-            log?.warning("No focus modes are settable; leaving the camera's existing focus unchanged", category: "FocusMode")
+            log?.fallback(setting: "Focus Mode", requested: requested.agDisplayName, applied: "Unchanged", reason: "The camera has no settable focus modes.")
             return nil
         }
         throw CameraError.unsupportedSetting(name: "Focus Mode", value: requested.agDisplayName)

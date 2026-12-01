@@ -336,6 +336,101 @@ Errors distinguish unsupported session presets (including the requested resoluti
 
 `CameraError` now includes `invalidSetting`, `unsupportedSetting`, `unsupportedSessionPreset`, `sessionNotConfigured`, `photoLibraryPermissionDenied`, and `operationFailed`. The previous generic cases remain available for existing clients, but known failures use the specific cases. Update exhaustive error switches to handle the new cases. A successful preset fallback is logged and does not show an error alert.
 
+## Integration events and applied settings
+
+`camera.appliedSettings` is a point-in-time device snapshot, initially `nil`. It refreshes after SDK setting changes and can be refreshed explicitly with `camera.refreshAppliedSettings()`. It contains the effective camera, preset, focus/exposure modes, zoom, flash/torch, and Live Photo selection. `videoFrameRate` is the device-configured fixed rate; it is `nil` when `automaticVideoFrameRate` is enabled. It is not a measured frame counter. A preset does not guarantee output dimensions. `recordingWidth`, `recordingHeight`, and `recordingCodec` become available after the writer receives its first frame and describe the last writer output. Actual completed-file dimensions, codec, frame rate, and audio tracks are in capture metadata.
+
+```swift
+AGCameraView(manager: camera)
+    .onFallback { event in
+        print(event.setting, event.requestedValue, event.appliedValue, event.reason)
+    }
+```
+
+Standalone managers expose `onFallback` and `lastFallback`. Events are delivered on the main actor even when `.enableLogging(false)` is used. They identify supported substitutions, clamping, and skipped optional controls; a successful fallback is not an error. Observing events does not require console logging.
+
+## Host-controlled error UI
+
+`.errorPresentation(.alert)` preserves the built-in alerts. `.callbackOnly` disables SDK alerts while preserving `.onError` and `manager.error` so the app can present its own interface. This also covers errors caught by the built-in camera controls. Repeated independent failures are delivered separately; a failure already reported by a manager operation is not delivered twice by its built-in control.
+
+```swift
+AGCameraView(manager: camera)
+    .errorPresentation(.callbackOnly)
+    .onError { error in
+        // Update the host app's alert, banner, or inline error state.
+        print(error.title, error.localizedDescription)
+    }
+```
+
+## Recording audio
+
+`.recordingAudio(.required)` is the default, preserving the previous audio requirement. `.optional` records audio when permission and microphone setup are available, otherwise records silent video and emits a fallback event. If initial microphone samples never arrive, optional audio also falls back to video-only startup after a short grace period. `.disabled` never requests microphone access for video, removes the recording microphone input, and writes no audio track. Live Photos have their own audio requirement and may separately request access.
+
+With `handlePermissions: false`, the SDK reads the existing authorization status instead of requesting recording permission. The host app must obtain/update permissions itself. Do not remove the microphone usage description if the app still uses required/optional audio or Live Photos.
+
+```swift
+AGCameraView(manager: camera)
+    .recordingAudio(.optional)
+```
+
+## Unified capture results and file ownership
+
+Use `capturePhotoResult()`, `captureLivePhotoResult()`, `captureSelectedResult()`, or `stopVideoRecordingResult()` for `AGCaptureResult`. View `.onCapture` and manager `onCapture` receive unified results; subscribing also enables photo-result creation for captures made through the existing Data/Live Photo APIs and built-in controls. Without a result subscriber, the existing photo APIs do not create extra photo files. Video finalization publishes unified results in addition to the existing URL callback.
+
+A result includes `kind`, a primary `fileURL`, optional `pairedVideoURL`, MIME type, combined `fileSize`, and `metadata`. Image dimensions refer to encoded pixels, with ImageIO orientation supplied separately. Video dimensions account for the track transform. Video metadata includes duration, nominal frame rate, codec FourCC, and whether an audio track exists. `imageMetadataPropertyList` retains the image properties, including EXIF/GPS when present, as a binary property list. Live Photo results include independent copies of both resources so deleting the old `AGLivePhotoCapture.pairedVideoURL` does not break the unified result. Their image metadata describes the still resource.
+
+```swift
+let photo = try await camera.capturePhotoResult()
+let documents = URL.documentsDirectory
+let saved = try await photo.persist(to: documents)
+try photo.removeFiles()       // Explicitly remove the temporary resources.
+// saved.fileURL remains usable; persist copies rather than moves.
+```
+
+The host app owns cleanup. Results are not automatically deleted when another capture occurs or a view disappears. Temporary files can be purged by the operating system; use an appropriate application directory for durable copies. `persist(to:)` returns an independent result, never overwrites an existing capture, and cleans partial copies if copying fails. `removeFiles()` removes only that result's resources. Existing callbacks and return types remain available. `lastCaptureResult` and `appliedSettings.lastCaptureMetadata` expose the latest unified result and metadata.
+
+## Recording limits, progress, and cancellation
+
+```swift
+AGCameraView(manager: camera)
+    .recordingAudio(.optional)
+    .recordingLimits(.init(maximumDuration: 30, maximumFileSize: 20_000_000))
+    .onRecordingCompletion { completion in
+        switch completion {
+        case .finished(let result, let reason):
+            // reason: .user, .durationLimit, or .fileSizeLimit
+            print(result.fileURL, reason)
+        case .cancelled:
+            break
+        case .failed(let error):
+            print(error.localizedDescription)
+        }
+    }
+```
+
+Limits default to unlimited and are snapshotted when recording starts. A nonpositive/nonfinite duration, duration beyond the representable timer interval, or nonpositive byte threshold is rejected before recording starts. Progress is observable through `recordingProgress`: elapsed media time, bytes currently on disk, and optional clamped duration/file-size fractions. Duration limits use both sample timestamps and a timer after recording begins. File-size checks occur approximately every 100 ms while recording is active. These are stop thresholds: frame/audio packet boundaries, buffered writes, and final movie metadata can exceed the requested thresholds, especially file size. Applications with a hard upload cap must check the completed result's actual size/duration and, if needed, transcode or reject it.
+
+Manual stops and automatic limits share one finalization task. Concurrent stop requests receive the same result and emit one completion. `isFinalizingRecording` distinguishes finalization from active recording, and a new recording cannot start until finalization ends. The first finalization request determines the completion reason.
+
+`try await camera.cancelVideoRecording()` cancels startup or an active recording and discards the unfinished file. It emits `.cancelled`, not a successful capture. Concurrent cancellation requests share cleanup. A system permission prompt may remain visible until the user responds, but the cancelled request will not start recording afterward. Cancelling an already-finalizing movie is rejected; let it complete, then explicitly remove its result. A failed start/stop emits `.failed` as well as an error. Invalid limit arguments are rejected before a recording attempt exists and do not emit a recording completion.
+
+## Internal architecture
+
+`AGCameraManager` remains the public observable facade. Apps keep the same methods, callbacks, and writable legacy properties. Computed facade properties forward to observable component state, so SwiftUI observation continues to track changes without maintaining duplicate state copies.
+
+| Internal component | Responsibility |
+| --- | --- |
+| `AGRecordingCoordinator` | Recording transitions, audio policy, limits, progress, finalization, cancellation, and request generations. |
+| `AGPhotoCaptureCoordinator` | Still/Live Photo workflows, aspect processing, optional result creation, and legacy/unified callback ordering. |
+| `AGCameraEventHub` | Error/fallback/capture/completion state, subscriptions, and synchronous main-actor event delivery. |
+| `AGCameraLifecycleCoordinator` | Session KVO observations, foreground/background visibility, start deduplication, and stale completion rejection. |
+| `AGCameraConfigurationStore` / `AGCameraCaptureState` | Single shared owners of configuration and selected capture context. |
+| Existing settings managers | Zoom, focus/exposure, device controls, quality, permissions, and media-library operations. |
+
+The coordinators use narrow internal backend interfaces (`AGRecordingBackend`, `AGPhotoCaptureBackend`, `AGSessionLifecycleBackend`). The production adapters reuse the existing managers. Tests can suspend authorization, stop, restoration, and cancellation without camera hardware. AVFoundation graph mutation still belongs exclusively to `AGSessionManager` and its serial worker; coordinators do not create or mutate capture-session inputs/outputs.
+
+Recording finalization remains shared through restoration and callback delivery. No new recording may begin during that interval. Cancellation cleanup and its completion notification are also shared; repeatedly cancelling a pending permission request does not emit duplicate completions.
+
 ## Current scope
 
 The SDK currently supports still photos with JPEG/HEIF selection, Live Photos, video recording, a SwiftUI preview with built-in controls, and direct camera settings. It does not provide a media browser, editing pipeline, or automatic persistence. `AGCameraView` displays camera errors in an alert; the host app owns saved media.

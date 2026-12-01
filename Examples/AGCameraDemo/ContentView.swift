@@ -22,6 +22,11 @@ struct ContentView: View {
         ZStack(alignment: .topTrailing) {
             AGCameraView(manager: cameraManager)
 //                .exposureBias($exposureBias)
+                .errorPresentation(.callbackOnly)
+                .onError { error in
+                    controlErrorMessage = error.localizedDescription
+                    showControlError = true
+                }
                 .showDefaultControls(false)
                 .enableTapToFocus(false)
                 .videoGravity(.resizeAspectFill)

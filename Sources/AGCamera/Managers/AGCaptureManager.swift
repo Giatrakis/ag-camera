@@ -35,8 +35,12 @@ class AGCaptureManager: NSObject {
 
     private var recordingTimerTask: Task<Void, Never>?
     private var recordingStartTime: Date?
+    private var activeRecordingID: UUID?
 
     var onRecordingStateChanged: ((Bool, TimeInterval) -> Void)?
+    var onRecordingLimitReached: ((UUID, AGRecordingStopReason) -> Void)?
+    var onRecordingOutputSettings: ((AGRecordingOutputSettings) -> Void)?
+    var onRecordingProgress: ((AGRecordingProgress) -> Void)?
     var onPhotoReadinessChanged: ((AVCapturePhotoOutput.CaptureReadiness) -> Void)?
     var recordingVideoOutput: AVCaptureVideoDataOutput { videoRecorder.videoOutput }
     var recordingAudioOutput: AVCaptureAudioDataOutput { videoRecorder.audioOutput }
@@ -47,6 +51,10 @@ class AGCaptureManager: NSObject {
         self.log = log
         self.videoRecorder = AGVideoRecordingWriter(log: log)
         super.init()
+        videoRecorder.onLimitReached = { [weak self] id, reason in
+            Task { @MainActor [weak self] in self?.onRecordingLimitReached?(id, reason) }
+        }
+
     }
 
     func startMonitoringPhotoReadiness() {
@@ -142,7 +150,7 @@ class AGCaptureManager: NSObject {
         return try await task.value
     }
 
-    func startVideoRecording() async throws -> URL {
+    func startVideoRecording(includeAudio: Bool = true, limits: AGRecordingLimits = .init(), recordingID: UUID = UUID(), audioMayFallback: Bool = false) async throws -> URL {
         if let existingTask = videoRecordingStartTask {
             return try await existingTask.value
         }
@@ -150,11 +158,12 @@ class AGCaptureManager: NSObject {
             throw CameraError.operationFailed(operation: "Video Recording Start", reason: "Video recording is already active. Stop the current recording before starting another.")
         }
         guard recordingVideoOutput.connection(with: .video) != nil,
-              recordingAudioOutput.connection(with: .audio) != nil else {
+              !includeAudio || recordingAudioOutput.connection(with: .audio) != nil else {
             throw CameraError.operationFailed(operation: "Video Recording Start", reason: "The video or microphone connection is missing. Finish recording setup and try again.")
         }
+        activeRecordingID = recordingID
         let task = Task<URL, Error> {
-            try await videoRecorder.start(codec: videoCodec, fallback: videoCodecFallback)
+            try await videoRecorder.start(codec: videoCodec, fallback: videoCodecFallback, includeAudio: includeAudio, limits: limits, recordingID: recordingID, audioMayFallback: audioMayFallback)
         }
 
         videoRecordingStartTask = task
@@ -166,11 +175,13 @@ class AGCaptureManager: NSObject {
             recordingStartTime = Date()
             recordingDuration = 0
             onRecordingStateChanged?(true, 0)
+            if let settings = await videoRecorder.outputSettings() { onRecordingOutputSettings?(settings) }
             startRecordingDurationTracking()
             log.info("Recording started at: \(result)", category: "CaptureManager")
             return result
         } catch {
             videoRecordingStartTask = nil
+            if error is CancellationError { throw error }
             throw CameraError.wrapping(error, operation: "Video Recording Start")
         }
     }
@@ -197,6 +208,15 @@ class AGCaptureManager: NSObject {
         }
     }
 
+    func cancelVideoRecording() async {
+        let pending = videoRecordingStartTask
+        pending?.cancel()
+        await videoRecorder.cancel()
+        _ = await pending?.result
+        videoRecordingStartTask = nil
+        finishRecordingDurationTracking()
+    }
+
     func setRecordingVideoPaused(_ paused: Bool) async {
         await videoRecorder.setVideoPaused(paused)
     }
@@ -204,24 +224,28 @@ class AGCaptureManager: NSObject {
     private func finishRecordingDurationTracking() {
         recordingTimerTask?.cancel()
         recordingTimerTask = nil
+        activeRecordingID = nil
         recordingStartTime = nil
         isRecording = false
         recordingDuration = 0
         onRecordingStateChanged?(false, 0)
     }
 
-    private func updateRecordingDuration() {
-        guard let startTime = recordingStartTime else { return }
-        recordingDuration = Date().timeIntervalSince(startTime)
+    private func updateRecordingDuration() async {
+        guard recordingStartTime != nil, let id = activeRecordingID else { return }
+        let progress = await videoRecorder.progress()
+        guard isRecording, activeRecordingID == id else { return }
+        recordingDuration = progress.elapsedDuration
+        onRecordingProgress?(progress)
         onRecordingStateChanged?(isRecording, recordingDuration)
     }
 
     private func startRecordingDurationTracking() {
-        recordingTimerTask = Task { @MainActor in
+        recordingTimerTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(100))
-                guard !Task.isCancelled else { break }
-                updateRecordingDuration()
+                guard !Task.isCancelled, let self else { break }
+                await self.updateRecordingDuration()
             }
         }
     }

@@ -12,21 +12,56 @@ import Photos
 @MainActor
 public class AGCameraManager: NSObject {
 
+    private let configurationStore: AGCameraConfigurationStore
+    private let captureState: AGCameraCaptureState
+    private let events: AGCameraEventHub
+    private let recordingCoordinator: AGRecordingCoordinator
+    private let photoCoordinator: AGPhotoCaptureCoordinator
+    private let lifecycle: AGCameraLifecycleCoordinator
+
+    public private(set) var appliedSettings: AGCameraAppliedSettings?
+    public var lastFallback: AGCameraFallbackEvent? { events.lastFallback }
+    public var lastCaptureResult: AGCaptureResult? { events.lastCaptureResult }
+    public var recordingProgress: AGRecordingProgress { recordingCoordinator.recordingProgress }
+    public var lastRecordingCompletion: AGRecordingCompletion? { events.lastRecordingCompletion }
+    public var isFinalizingRecording: Bool { recordingCoordinator.isFinalizingRecording }
+    public var onFallback: ((AGCameraFallbackEvent) -> Void)? {
+        get { events.onFallback } set { events.onFallback = newValue }
+    }
+    public var onCapture: ((AGCaptureResult) -> Void)? {
+        get { events.onCapture } set { events.onCapture = newValue }
+    }
+    public var onRecordingCompletion: ((AGRecordingCompletion) -> Void)? {
+        get { events.onRecordingCompletion } set { events.onRecordingCompletion = newValue }
+    }
+    var lastErrorEvent: AGCameraErrorEvent? { events.lastErrorEvent }
+
+    func addIntegrationObserver(captureResults: Bool = false, _ observer: @escaping (AGCameraIntegrationEvent) -> Void) -> UUID {
+        events.addObserver(captureResults: captureResults, observer)
+    }
+    func removeIntegrationObserver(_ id: UUID) { events.removeObserver(id) }
+
+    public func refreshAppliedSettings() {
+        appliedSettings = sessionManager.appliedSettings(flash: flashMode, format: photoFormat,
+            livePhoto: livePhotoMode, audio: recordingCoordinator.recordingAudioEnabled,
+            output: recordingCoordinator.recordingOutput, captureMetadata: lastCaptureResult?.metadata)
+    }
+
     public internal(set) var currentCameraPosition: AVCaptureDevice.Position = .back
     public private(set) var flashMode: AVCaptureDevice.FlashMode = .off
-    public private(set) var isSessionRunning = false
+    public var isSessionRunning: Bool { lifecycle.isSessionRunning }
     public private(set) var isSessionConfigured = false
-    public private(set) var error: CameraError?
-    public private(set) var isRecording = false
-    public private(set) var isPreparingVideoRecording = false
-    public private(set) var livePhotoMode: AGLivePhotoMode = .off
+    public private(set) var error: CameraError? { get { events.error } set { events.error = newValue } }
+    public var isRecording: Bool { recordingCoordinator.isRecording }
+    public var isPreparingVideoRecording: Bool { recordingCoordinator.isPreparingVideoRecording }
+    public private(set) var livePhotoMode: AGLivePhotoMode { get { captureState.livePhotoMode } set { captureState.livePhotoMode = newValue } }
     public private(set) var photoFormat: AGPhotoFormat = .automatic
-    public private(set) var photoAspectRatio: AGPhotoAspectRatio = .fourThree
+    public private(set) var photoAspectRatio: AGPhotoAspectRatio { get { captureState.photoAspectRatio } set { captureState.photoAspectRatio = newValue } }
     public private(set) var isLivePhotoSupported = false
-    public private(set) var isLivePhotoAvailable = false
+    public private(set) var isLivePhotoAvailable: Bool { get { captureState.isLivePhotoAvailable } set { captureState.isLivePhotoAvailable = newValue } }
     public private(set) var capabilities: AGCameraCapabilities?
     public private(set) var photoCaptureReadiness: AVCapturePhotoOutput.CaptureReadiness = .sessionNotRunning
-    public private(set) var recordingDuration: TimeInterval = 0.0
+    public var recordingDuration: TimeInterval { recordingCoordinator.recordingDuration }
     public private(set) var currentZoomFactor: CGFloat = 1.0
     public private(set) var lastZoomFactor: CGFloat = 1.0
     public private(set) var minZoomFactor: CGFloat = 1.0
@@ -36,16 +71,16 @@ public class AGCameraManager: NSObject {
     public private(set) var minExposureBias: Float = 0
     public private(set) var maxExposureBias: Float = 0
     public private(set) var isTorchOn = false
-    public private(set) var isSwitchingCamera = false
+    public private(set) var isSwitchingCamera: Bool { get { captureState.isSwitchingCamera } set { captureState.isSwitchingCamera = newValue } }
     public var outputType: AGOutputType = .photo
 
     // Observable state for reactive UI
-    public var capturedImage: UIImage?
-    public var lastVideoURL: URL?
-    public private(set) var lastStartedVideoURL: URL?
-    public private(set) var lastStoppedVideoURL: URL?
-    public var lastCapturedPhotoData: Data?
-    public private(set) var lastCapturedLivePhoto: AGLivePhotoCapture?
+    public var capturedImage: UIImage? { get { photoCoordinator.capturedImage } set { photoCoordinator.capturedImage = newValue } }
+    public var lastVideoURL: URL? { get { recordingCoordinator.lastVideoURL } set { recordingCoordinator.lastVideoURL = newValue } }
+    public var lastStartedVideoURL: URL? { recordingCoordinator.lastStartedVideoURL }
+    public var lastStoppedVideoURL: URL? { recordingCoordinator.lastStoppedVideoURL }
+    public var lastCapturedPhotoData: Data? { get { photoCoordinator.lastCapturedPhotoData } set { photoCoordinator.lastCapturedPhotoData = newValue } }
+    public var lastCapturedLivePhoto: AGLivePhotoCapture? { photoCoordinator.lastCapturedLivePhoto }
 
     // Camera switch animation state
     public var isBlurred: Bool = false
@@ -53,14 +88,14 @@ public class AGCameraManager: NSObject {
     public var transitionSnapshot: UIImage?
 
     // Callback handlers for events
-    public var onPhotoCapture: ((UIImage) -> Void)?
-    public var onLivePhotoCapture: ((AGLivePhotoCapture) -> Void)?
-    public var onVideoStarted: ((URL) -> Void)?
-    public var onVideoStopped: ((URL) -> Void)?
+    public var onPhotoCapture: ((UIImage) -> Void)? { get { photoCoordinator.onPhotoCapture } set { photoCoordinator.onPhotoCapture = newValue } }
+    public var onLivePhotoCapture: ((AGLivePhotoCapture) -> Void)? { get { photoCoordinator.onLivePhotoCapture } set { photoCoordinator.onLivePhotoCapture = newValue } }
+    public var onVideoStarted: ((URL) -> Void)? { get { recordingCoordinator.onVideoStarted } set { recordingCoordinator.onVideoStarted = newValue } }
+    public var onVideoStopped: ((URL) -> Void)? { get { recordingCoordinator.onVideoStopped } set { recordingCoordinator.onVideoStopped = newValue } }
     public var onCameraPositionChanged: ((AVCaptureDevice.Position) -> Void)?
     public var onZoomChanged: ((CGFloat) -> Void)?
     public var onFlashModeChanged: ((AVCaptureDevice.FlashMode) -> Void)?
-    public var onError: ((CameraError) -> Void)?
+    public var onError: ((CameraError) -> Void)? { get { events.onError } set { events.onError = newValue } }
 
     let sessionManager: AGSessionManager
     private let captureManager: AGCaptureManager
@@ -69,17 +104,10 @@ public class AGCameraManager: NSObject {
     private let zoomManager: AGZoomManager
     private let qualitySettings: AGQualitySettingsManager
     private let mediaLibrary: AGMediaLibraryManager
-    private var sessionCommandID = 0
-    private var isSessionStartQueued = false
-    private var isViewActive = true
-    private var runningObservation: NSKeyValueObservation?
-    private var interruptionObservation: NSKeyValueObservation?
-    private var observedIsRunning = false
-    private var observedIsInterrupted = false
     private var zoomCommandID = 0
     @ObservationIgnored let log: AGCameraLog
 
-    public var configuration: AGCameraConfiguration
+    public var configuration: AGCameraConfiguration { get { configurationStore.value } set { configurationStore.value = newValue } }
     public let permissionManager: AGPermissionManager
 
     public var isPhotoCaptureReady: Bool {
@@ -98,13 +126,16 @@ public class AGCameraManager: NSObject {
 
     public init(configuration suppliedConfiguration: AGCameraConfiguration? = nil) {
         let configuration = suppliedConfiguration ?? .default
-        self.configuration = configuration
+        let store = AGCameraConfigurationStore(configuration)
+        let captureState = AGCameraCaptureState(configuration: configuration)
+        let log = AGCameraLog(enabled: configuration.enableLogging)
+        let events = AGCameraEventHub(log: log)
+        self.configurationStore = store
+        self.captureState = captureState
+        self.events = events
         self.permissionManager = AGPermissionManager()
         self.currentCameraPosition = configuration.defaultCameraPosition
-        self.livePhotoMode = configuration.livePhotoMode
         self.photoFormat = configuration.photoFormat
-        self.photoAspectRatio = configuration.photoAspectRatio
-        let log = AGCameraLog(enabled: configuration.enableLogging)
         self.log = log
 
         self.sessionManager = AGSessionManager(permissionManager: permissionManager, log: log)
@@ -115,23 +146,16 @@ public class AGCameraManager: NSObject {
         self.qualitySettings = AGQualitySettingsManager(sessionManager: sessionManager)
         self.mediaLibrary = AGMediaLibraryManager(permissionManager: permissionManager)
 
+        let recordingBackend = AGCameraRecordingBackend(session: sessionManager, capture: captureManager, permissions: permissionManager, quality: qualitySettings)
+        self.recordingCoordinator = AGRecordingCoordinator(backend: recordingBackend, configuration: store, captureState: captureState, events: events, log: log)
+        self.photoCoordinator = AGPhotoCaptureCoordinator(backend: captureManager, configuration: store, captureState: captureState, events: events, log: log,
+            microphoneAuthorized: { [permissionManager] in permissionManager.isMicrophoneAuthorized })
+        self.lifecycle = AGCameraLifecycleCoordinator(backend: sessionManager, captureSession: sessionManager.captureSession)
         super.init()
-
-        let session = sessionManager.captureSession
-        runningObservation = session.observe(\.isRunning, options: [.initial, .new]) { [weak self] _, change in
-            let isRunning = change.newValue ?? false
-            DispatchQueue.main.async { [weak self] in
-                self?.observedIsRunning = isRunning
-                self?.updateObservedSessionState()
-            }
-        }
-        interruptionObservation = session.observe(\.isInterrupted, options: [.initial, .new]) { [weak self] _, change in
-            let isInterrupted = change.newValue ?? false
-            DispatchQueue.main.async { [weak self] in
-                self?.observedIsInterrupted = isInterrupted
-                self?.updateObservedSessionState()
-            }
-        }
+        events.onSnapshotChange = { [weak self] in self?.refreshAppliedSettings() }
+        recordingCoordinator.onSnapshotChange = { [weak self] in self?.refreshAppliedSettings() }
+        recordingCoordinator.onPrepared = { [weak self] in self?.refreshCapabilities() }
+        recordingCoordinator.onRestored = { [weak self] in self?.refreshLivePhotoState(); self?.refreshCapabilities() }
 
         // Apply default flash mode
         self.flashMode = configuration.defaultFlashMode
@@ -140,38 +164,21 @@ public class AGCameraManager: NSObject {
         self.captureManager.photoFormat = configuration.photoFormat
         self.captureManager.videoCodec = configuration.videoCodec
 
-        captureManager.onRecordingStateChanged = { [weak self] isRecording, duration in
-            guard let self = self else { return }
-            Task { @MainActor in
-                withAnimation {
-                    self.isRecording = isRecording
-                    self.recordingDuration = duration
-                }
-            }
-        }
         captureManager.onPhotoReadinessChanged = { [weak self] readiness in
             self?.photoCaptureReadiness = readiness
         }
     }
 
     @discardableResult
-    private func reportError(_ failure: Error, operation: String) -> CameraError {
-        let cameraError = CameraError.wrapping(failure, operation: operation)
-        error = cameraError
-        onError?(cameraError)
-        return cameraError
-    }
+    private func reportError(_ failure: Error, operation: String) -> CameraError { events.reportError(failure, operation: operation) }
+
+    func reportViewError(_ failure: Error, after previousEventID: UUID?) { events.reportViewError(failure, after: previousEventID) }
 
     private func policy(_ setting: AGCameraSetting, _ override: AGCameraFallback? = nil) -> AGCameraFallback {
         override ?? configuration.fallbackPolicy(for: setting)
     }
 
-    private func configureCaptureFallbacks() {
-        captureManager.photoFormatFallback = policy(.photoFormat)
-        captureManager.flashFallback = policy(.flash)
-        captureManager.photoQualityFallback = policy(.photoQuality)
-        captureManager.videoCodecFallback = policy(.videoCodec)
-    }
+    private func configureCaptureFallbacks() { captureManager.configureFallbacks(configuration) }
 
     private func applyFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback) throws {
         let resolved: AVCaptureDevice.FlashMode
@@ -185,11 +192,8 @@ public class AGCameraManager: NSObject {
         onFlashModeChanged?(resolved)
     }
 
-    private func updateObservedSessionState() {
-        isSessionRunning = observedIsRunning && !observedIsInterrupted && isViewActive
-    }
-
     private func refreshZoomState() {
+        defer { refreshAppliedSettings() }
         currentZoomFactor = zoomManager.getCurrentZoomFactor()
         lastZoomFactor = currentZoomFactor
         minZoomFactor = zoomManager.getMinZoomFactor()
@@ -208,12 +212,14 @@ public class AGCameraManager: NSObject {
     }
 
     private func refreshLivePhotoState() {
+        defer { refreshAppliedSettings() }
         let state = sessionManager.livePhotoState
         isLivePhotoSupported = state.isSupported
         isLivePhotoAvailable = state.isEnabled && permissionManager.isMicrophoneAuthorized
     }
 
     private func refreshCapabilities() {
+        defer { refreshAppliedSettings() }
         capabilities = sessionManager.capabilities
     }
 }
@@ -292,7 +298,7 @@ extension AGCameraManager {
                     if !permissionManager.isMicrophoneAuthorized { throw CameraError.microphonePermissionDenied }
                     throw CameraError.livePhotoUnavailable
                 }
-                log.warning("Live Photos unavailable; using still photos", category: "Fallback")
+                log.fallback(setting: "Live Photo Mode", requested: "On", applied: "Off", reason: "Live Photos are unavailable for this camera or permission state.")
                 livePhotoMode = .off
             }
 
@@ -303,33 +309,8 @@ extension AGCameraManager {
         }
     }
 
-    public func startSession() {
-        guard !isSessionStartQueued else { return }
-        isSessionStartQueued = true
-        sessionCommandID += 1
-        let commandID = sessionCommandID
-        sessionManager.startSession { [weak self] isRunning in
-            Task { @MainActor [weak self] in
-                guard let self, self.sessionCommandID == commandID else { return }
-                self.isSessionStartQueued = false
-                self.observedIsRunning = isRunning
-                self.updateObservedSessionState()
-            }
-        }
-    }
-
-    public func stopSession() {
-        isSessionStartQueued = false
-        sessionCommandID += 1
-        let commandID = sessionCommandID
-        sessionManager.stopSession { [weak self] isRunning in
-            Task { @MainActor [weak self] in
-                guard let self, self.sessionCommandID == commandID else { return }
-                self.observedIsRunning = isRunning
-                self.updateObservedSessionState()
-            }
-        }
-    }
+    public func startSession() { lifecycle.startSession() }
+    public func stopSession() { lifecycle.stopSession() }
 
     public func addVideoDataOutput(_ output: AVCaptureVideoDataOutput) async throws {
         try await sessionManager.addVideoDataOutput(output)
@@ -337,33 +318,17 @@ extension AGCameraManager {
         refreshCapabilities()
     }
 
-    public func handleAppBackground() {
-        isViewActive = false
-        updateObservedSessionState()
-        stopSession()
-    }
+    public func handleAppBackground() { lifecycle.background() }
 
     public func handleAppForeground() {
-        isViewActive = true
-        updateObservedSessionState()
-        let hasPermission = configuration.handlePermissions ? permissionManager.isCameraAuthorized : true
-        if hasPermission && isSessionConfigured {
-            startSession()
-        }
+        lifecycle.foreground(hasPermission: !configuration.handlePermissions || permissionManager.isCameraAuthorized, isConfigured: isSessionConfigured)
     }
 
     func setViewActive(_ active: Bool) {
-        if active {
-            handleAppForeground()
-        } else {
-            handleAppBackground()
-        }
+        if active { handleAppForeground() } else { handleAppBackground() }
     }
 
-    func startSessionIfViewActive() {
-        guard isViewActive else { return }
-        startSession()
-    }
+    func startSessionIfViewActive() { lifecycle.startSessionIfViewActive() }
 
     func getCaptureSession() -> AVCaptureSession {
         return sessionManager.captureSession
@@ -373,78 +338,12 @@ extension AGCameraManager {
 // MARK: - Photo Capture
 
 extension AGCameraManager {
-
-    public func capturePhoto() async throws -> Data {
-        guard !isSwitchingCamera else {
-            log.warning("Photo capture blocked - camera switch in progress", category: "CameraManager")
-            throw CameraError.cameraSwitchInProgress
-        }
-
-        configureCaptureFallbacks()
-        let data: Data
-        do {
-            let rawData = try await captureManager.capturePhoto()
-            let aspectRatio = photoAspectRatio
-            let fallback = policy(.photoAspectRatio)
-            data = try await Task.detached(priority: .userInitiated) {
-                try AGPhotoAspectProcessor.crop(rawData, to: aspectRatio, fallback: fallback)
-            }.value
-        } catch {
-            throw reportError(error, operation: "Photo Capture")
-        }
-
-        // Set observable state for reactive UI
-        lastCapturedPhotoData = data
-        if let image = UIImage(data: data) {
-            capturedImage = image
-            onPhotoCapture?(image)
-        }
-
-        return data
-    }
-
-    public func captureLivePhoto() async throws -> AGLivePhotoCapture {
-        guard !isSwitchingCamera else { throw CameraError.cameraSwitchInProgress }
-        guard livePhotoMode != .off else { throw CameraError.operationFailed(operation: "Live Photo Capture", reason: "Live Photos are turned off. Enable Live Photo mode before capturing a Live Photo.") }
-        guard permissionManager.isMicrophoneAuthorized else { throw CameraError.microphonePermissionDenied }
-        guard isLivePhotoAvailable else { throw CameraError.livePhotoUnavailable }
-
-        configureCaptureFallbacks()
-        do {
-            let rawCapture = try await captureManager.captureLivePhoto()
-            let aspectRatio = photoAspectRatio
-            let fallback = policy(.photoAspectRatio)
-            let data = try await Task.detached(priority: .userInitiated) {
-                try AGPhotoAspectProcessor.crop(rawCapture.photoData, to: aspectRatio, fallback: fallback)
-            }.value
-            let capture = AGLivePhotoCapture(
-                photoData: data,
-                pairedVideoURL: rawCapture.pairedVideoURL
-            )
-            lastCapturedLivePhoto = capture
-            onLivePhotoCapture?(capture)
-            return capture
-        } catch {
-            throw reportError(error, operation: "Photo Capture")
-        }
-    }
-
-    public func captureSelectedPhoto() async throws -> AGPhotoCaptureResult {
-        switch livePhotoMode {
-        case .off:
-            return .still(try await capturePhoto())
-        case .on:
-            if !isLivePhotoAvailable, policy(.livePhoto) == .automatic {
-                return .still(try await capturePhoto())
-            }
-            return .live(try await captureLivePhoto())
-        case .auto:
-            if isLivePhotoAvailable {
-                return .live(try await captureLivePhoto())
-            }
-            return .still(try await capturePhoto())
-        }
-    }
+    public func capturePhoto() async throws -> Data { try await photoCoordinator.capturePhoto() }
+    public func capturePhotoResult() async throws -> AGCaptureResult { try await photoCoordinator.capturePhotoResult() }
+    public func captureLivePhoto() async throws -> AGLivePhotoCapture { try await photoCoordinator.captureLivePhoto() }
+    public func captureLivePhotoResult() async throws -> AGCaptureResult { try await photoCoordinator.captureLivePhotoResult() }
+    public func captureSelectedPhoto() async throws -> AGPhotoCaptureResult { try await photoCoordinator.captureSelectedPhoto() }
+    public func captureSelectedResult() async throws -> AGCaptureResult { try await photoCoordinator.captureSelectedResult() }
 }
 
 // MARK: - Live Photos
@@ -461,7 +360,7 @@ extension AGCameraManager {
         var mode = requestedMode
         let fallback = policy(.livePhoto, fallback)
         guard !isRecording, !isPreparingVideoRecording, !captureManager.isCapturingPhoto else {
-            if fallback == .automatic { log.warning("Live Photo mode change skipped during capture", category: "Fallback"); return }
+            if fallback == .automatic { log.fallback(setting: "Live Photo Mode", requested: String(describing: requestedMode), applied: String(describing: livePhotoMode), reason: "A capture is in progress."); return }
             throw CameraError.operationFailed(operation: "Live Photo Mode Change", reason: "A photo or video capture is in progress. Wait for it to finish before changing Live Photo mode.")
         }
         guard isSessionConfigured else {
@@ -487,11 +386,12 @@ extension AGCameraManager {
                     }
                 } catch {
                     if fallback == .disabled { throw error }
-                    log.warning("Live Photo setup unavailable; using still photos: \(error.localizedDescription)", category: "Fallback")
+                    log.fallback(setting: "Live Photo Mode", requested: String(describing: requestedMode), applied: "Off", reason: error.localizedDescription)
                     mode = .off
                 }
             } else if mode == .on {
                 if fallback == .disabled { throw CameraError.microphonePermissionDenied }
+                log.fallback(setting: "Live Photo Mode", requested: "On", applied: "Off", reason: "Microphone permission is unavailable.")
                 mode = .off
             } else {
                 _ = try await sessionManager.configureLivePhotoCapture(enabled: false, keepAudioInput: false)
@@ -508,80 +408,10 @@ extension AGCameraManager {
 // MARK: - Video Recording
 
 extension AGCameraManager {
-
-    public func startVideoRecording() async throws -> URL {
-        guard !isSwitchingCamera else {
-            log.warning("Video recording blocked - camera switch in progress", category: "CameraManager")
-            throw CameraError.cameraSwitchInProgress
-        }
-        guard !isPreparingVideoRecording else { throw CameraError.operationFailed(operation: "Video Recording Start", reason: "Video recording is already being prepared. Wait for preparation to finish.") }
-        isPreparingVideoRecording = true
-        defer { isPreparingVideoRecording = false }
-
-        let savedZoom = currentZoomFactor
-
-        guard await permissionManager.requestMicrophonePermission() else {
-            reportError(CameraError.microphonePermissionDenied, operation: "Microphone Access")
-            throw CameraError.microphonePermissionDenied
-        }
-        do {
-            try await sessionManager.prepareVideoRecording(
-                videoOutput: captureManager.recordingVideoOutput,
-                audioOutput: captureManager.recordingAudioOutput,
-                mirrorFrontCamera: configuration.mirrorFrontCamera,
-                mirrorFallback: policy(.mirroring)
-            )
-            refreshCapabilities()
-        } catch {
-            throw reportError(error, operation: "Video Recording")
-        }
-        try await qualitySettings.applyVideoStabilizationMode(fallback: policy(.videoStabilization))
-
-        do {
-            try await qualitySettings.setFrameRate(fps: configuration.videoFrameRate, fallback: policy(.frameRate))
-        } catch {
-            throw reportError(error, operation: "Camera Settings Update")
-        }
-
-        _ = try? await zoomManager.setZoom(
-            factor: savedZoom,
-            maximumZoomFactor: configuredZoomMaximum
-        )
-        refreshZoomState()
-        refreshCapabilities()
-        configureCaptureFallbacks()
-        captureManager.videoCodec = configuration.videoCodec
-
-        let url: URL
-        do {
-            url = try await captureManager.startVideoRecording()
-        } catch {
-            throw reportError(error, operation: "Video Recording")
-        }
-        lastVideoURL = url
-        lastStartedVideoURL = url
-        onVideoStarted?(url)
-        return url
-    }
-
-    public func stopVideoRecording() async throws -> URL {
-        let url: URL
-        do {
-            url = try await captureManager.stopVideoRecording()
-        } catch {
-            throw reportError(error, operation: "Video Recording")
-        }
-        _ = try? await sessionManager.configureLivePhotoCapture(
-            enabled: livePhotoMode != .off && permissionManager.isMicrophoneAuthorized,
-            keepAudioInput: false
-        )
-        refreshLivePhotoState()
-        refreshCapabilities()
-        lastVideoURL = url
-        lastStoppedVideoURL = url
-        onVideoStopped?(url)
-        return url
-    }
+    public func startVideoRecording() async throws -> URL { try await recordingCoordinator.startVideoRecording() }
+    public func stopVideoRecording() async throws -> URL { try await recordingCoordinator.stopVideoRecording() }
+    public func stopVideoRecordingResult() async throws -> AGCaptureResult { try await recordingCoordinator.stopVideoRecordingResult() }
+    public func cancelVideoRecording() async throws { try await recordingCoordinator.cancelVideoRecording() }
 }
 
 // MARK: - Camera Controls
@@ -689,6 +519,7 @@ extension AGCameraManager {
     }
 
     public func setFlashMode(_ mode: AVCaptureDevice.FlashMode, fallback: AGCameraFallback? = nil) {
+        defer { refreshAppliedSettings() }
         do {
             try applyFlashMode(mode, fallback: policy(.flash, fallback))
             if let fallback { configuration.fallbackOverrides[.flash] = fallback }
@@ -717,6 +548,7 @@ extension AGCameraManager {
     }
 
     public func setTorch(enabled: Bool, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         isTorchOn = try await deviceControl.setTorch(enabled: enabled, level: configuration.torchLevel, fallback: policy(.torch, fallback))
     }
 
@@ -729,6 +561,7 @@ extension AGCameraManager {
     }
 
     public func setTorch(level: Float, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         let fallbackOverride = fallback
         let fallback = policy(.torch, fallback)
         let level = Float(try fallback.number(Double(level), default: 1, range: 0...1, name: "Torch Level", log: log))
@@ -755,19 +588,23 @@ extension AGCameraManager {
 extension AGCameraManager {
 
     public func setFocus(at point: CGPoint, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         try await focusExposure.setFocus(at: point, fallback: policy(.focusPoint, fallback))
     }
 
     public func setExposure(at point: CGPoint, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         try await focusExposure.setExposure(at: point, fallback: policy(.exposurePoint, fallback))
     }
 
     public func setExposureBias(_ bias: Float, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         guard !isSwitchingCamera else { throw CameraError.cameraSwitchInProgress }
         currentExposureBias = try await focusExposure.setExposureBias(bias, fallback: policy(.exposureBias, fallback))
     }
 
     public func setFocusAndExposure(at point: CGPoint, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         currentExposureBias = try await focusExposure.setFocusAndExposure(at: point, focusFallback: policy(.focusPoint, fallback), exposureFallback: policy(.exposurePoint, fallback))
     }
 
@@ -776,18 +613,22 @@ extension AGCameraManager {
     }
 
     public func setFocusMode(_ mode: AVCaptureDevice.FocusMode, fallback: AGFocusModeFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         try await focusExposure.setFocusMode(mode, fallback: fallback ?? configuration.effectiveFocusModeFallback)
     }
 
     public func setExposureMode(_ mode: AVCaptureDevice.ExposureMode, fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         try await focusExposure.setExposureMode(mode, fallback: policy(.exposureMode, fallback))
     }
 
     public func lockExposureAndFocus(fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         try await focusExposure.lockExposureAndFocus(focusFallback: policy(.focusMode, fallback), exposureFallback: policy(.exposureMode, fallback))
     }
 
     public func resetFocusAndExposure(fallback: AGCameraFallback? = nil) async throws {
+        defer { refreshAppliedSettings() }
         let focusFallback: AGFocusModeFallback = fallback.map { $0 == .disabled ? .disabled : .automatic } ?? configuration.effectiveFocusModeFallback
         try await focusExposure.resetFocusAndExposure(focusFallback: focusFallback, exposureFallback: policy(.exposureMode, fallback))
     }
@@ -865,6 +706,7 @@ extension AGCameraManager {
     }
 
     public func setPhotoQualityPrioritization(_ prioritization: AVCapturePhotoOutput.QualityPrioritization, fallback: AGCameraFallback? = nil) {
+        defer { refreshAppliedSettings() }
         do {
             let resolved = try policy(.photoQuality, fallback).resolve(prioritization, alternatives: [.balanced, .speed], name: "Photo Quality", isSupported: { [.quality, .balanced, .speed].contains($0) }, log: log)
             qualitySettings.setPhotoQualityPrioritization(resolved)
@@ -875,16 +717,17 @@ extension AGCameraManager {
     }
 
     public func setPhotoFormat(_ requested: AGPhotoFormat, fallback: AGCameraFallback? = nil) throws {
+        defer { refreshAppliedSettings() }
         let fallbackOverride = fallback
         let fallback = policy(.photoFormat, fallback)
         var format = requested
         guard !captureManager.isCapturingPhoto else {
-            if fallback == .automatic { log.warning("Photo format change skipped during capture", category: "Fallback"); return }
+            if fallback == .automatic { log.fallback(setting: "Photo Format", requested: requested.rawValue, applied: photoFormat.rawValue, reason: "A photo is being captured."); return }
             throw CameraError.operationFailed(operation: "Photo Format Change", reason: "A photo is being captured. Wait for it to finish before changing the photo format.")
         }
         if let capabilities, !capabilities.supportedPhotoFormats.contains(format) {
             if fallback == .disabled { throw CameraError.unsupportedSetting(name: "Photo Format", value: format.rawValue) }
-            log.warning("Photo format unavailable; using automatic format", category: "Fallback")
+            log.fallback(setting: "Photo Format", requested: requested.rawValue, applied: "Automatic", reason: "The requested photo format is unsupported.")
             format = .automatic
         }
         if let fallbackOverride { configuration.fallbackOverrides[.photoFormat] = fallbackOverride }

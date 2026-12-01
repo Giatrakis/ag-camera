@@ -52,6 +52,14 @@ The global fallback policy defaults to `.automatic`. Use `.fallback(.disabled)` 
 
 Built-in error alerts use ``CameraError/title`` and the error's localized description. Specific errors identify rejected settings, preset fallback attempts, capture or recording failures, and the permission needed. System failures retain their localized explanation. Existing generic error cases remain available; clients switching over errors should also handle the new specific cases.
 
+## Integration and recording
+
+Use `appliedSettings` for effective device configuration and `.onFallback` to observe substitutions independently of console logging. `.errorPresentation(.callbackOnly)` lets the host app own error UI. Recording audio supports `.required` (the compatibility default), `.optional`, and `.disabled`.
+
+Unified `AGCaptureResult` APIs provide file URLs, MIME type, size, and metadata. The host app owns those files: call `persist(to:)` for an independent durable copy and `removeFiles()` for cleanup. `.onCapture` opts existing photo capture paths into file-result delivery without changing their return types.
+
+`AGRecordingLimits` adds duration and byte stop thresholds; buffered writes and encoding boundaries can exceed them. `recordingProgress` exposes media duration, bytes, and optional limit fractions. `.onRecordingCompletion` distinguishes user stops, duration/file-size stops, cancellation, and failure. Stop requests share finalization; cancellation discards unfinished output and is rejected after finalization begins.
+
 ## Topics
 
 ### Camera UI
@@ -66,3 +74,19 @@ Built-in error alerts use ``CameraError/title`` and the error's localized descri
 - ``AGCameraManager``
 - ``AGPermissionManager``
 - ``CameraError``
+
+### Integration and results
+
+- ``AGCameraAppliedSettings``
+- ``AGCameraFallbackEvent``
+- ``AGCameraErrorPresentation``
+- ``AGCaptureResult``
+- ``AGCaptureMetadata``
+
+### Recording policies
+
+- ``AGRecordingAudioPolicy``
+- ``AGRecordingLimits``
+- ``AGRecordingProgress``
+- ``AGRecordingCompletion``
+- ``AGRecordingStopReason``

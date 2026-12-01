@@ -12,6 +12,9 @@ The public API is still evolving. Test capture behavior on a physical device bef
 - Video recording with audio and front/back camera switching in a single movie
 - Preview controls for zoom, focus, exposure, flash, torch, grid, and photo aspect ratio
 - Device capability and capture-readiness reporting for custom controls
+- Automatic fallback with structured events and applied-setting snapshots
+- Host-controlled error presentation and unified capture results with explicit file ownership
+- Required, optional, or disabled recording audio; duration/file-size limits, progress, and cancellation
 - Configurable camera defaults and SwiftUI modifiers
 - An Xcode demo in [`Examples/AGCameraDemo`](Examples/AGCameraDemo)
 
@@ -63,6 +66,28 @@ struct CameraScreen: View {
 Apply `.showDefaultControls(false)` to hide the built-in interface, then call methods on `AGCameraManager` from custom SwiftUI buttons. The manager also exposes `capabilities`, `isPhotoCaptureReady`, the current zoom and exposure values, and their supported ranges. Initial behavior can be set with `AGCameraConfiguration` or view modifiers; use manager methods for changes after the session starts.
 
 See [USAGE.md](USAGE.md) for configuration, custom-control examples, permissions, capture results, and saving. [DocC documentation](Sources/AGCamera/ag_camera.docc/ag_camera.md) covers the main public types.
+
+## Integration controls
+
+```swift
+AGCameraView(manager: camera)
+    .errorPresentation(.callbackOnly)
+    .recordingAudio(.optional)
+    .recordingLimits(.init(maximumDuration: 30, maximumFileSize: 20_000_000))
+    .onFallback { event in print(event.setting, event.appliedValue) }
+    .onCapture { result in
+        // The app owns result.fileURL and any pairedVideoURL; persist or remove them explicitly.
+    }
+    .onRecordingCompletion { completion in
+        // Finished with a reason, cancelled, or failed.
+    }
+```
+
+`camera.appliedSettings` exposes effective device settings; result metadata describes actual output files. Existing photo Data and video URL APIs remain available. Limits are stop thresholds rather than hard encoded-file guarantees; check the completed file before enforcing an upload cap. See [USAGE.md](USAGE.md) for audio defaults, result cleanup, progress, and callback semantics.
+
+## Architecture
+
+`AGCameraManager` is the public observable facade. Internal recording, photo-capture, event, and lifecycle coordinators own their respective state and workflows. Narrow backend interfaces support deterministic race/failure tests, while `AGSessionManager` retains sole ownership of capture-session graph changes. See [USAGE.md](USAGE.md#internal-architecture) for the responsibility map.
 
 ## Demo and tests
 

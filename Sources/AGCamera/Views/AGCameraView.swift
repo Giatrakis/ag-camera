@@ -11,6 +11,10 @@ public struct AGCameraView: View {
     var cameraPositionChangedAction: ((AVCaptureDevice.Position) -> Void)?
     var zoomChangedAction: ((CGFloat) -> Void)?
     var flashModeChangedAction: ((AVCaptureDevice.FlashMode) -> Void)?
+    var fallbackAction: ((AGCameraFallbackEvent) -> Void)?
+    var captureResultAction: ((AGCaptureResult) -> Void)?
+    var recordingCompletionAction: ((AGRecordingCompletion) -> Void)?
+    @State private var integrationObserverID: UUID?
     var errorAction: ((CameraError) -> Void)?
     var galleryAction: (() -> Void)?
     var galleryThumbnail: UIImage?
@@ -211,17 +215,23 @@ public struct AGCameraView: View {
             guard !isSwitching, manager.isSessionConfigured else { return }
             synchronizeExposureBinding(to: manager.currentExposureBias)
         }
-        .onChange(of: manager.error) { _, newValue in
-            if let error = newValue {
-                errorAction?(error)
-                present(error)
-            }
-        }
+
     }
 
     private var cameraLifecycle: some View {
         cameraEvents
         .task {
+            if let integrationObserverID { manager.removeIntegrationObserver(integrationObserverID) }
+            integrationObserverID = manager.addIntegrationObserver(captureResults: captureResultAction != nil) { event in
+                switch event {
+                case .fallback(let event): fallbackAction?(event)
+                case .capture(let result): captureResultAction?(result)
+                case .recordingCompletion(let completion): recordingCompletionAction?(completion)
+                case .error(let event):
+                    errorAction?(event.error)
+                    showErrorAlert(event.error)
+                }
+            }
             let initialConfiguration = configuration
             manager.configuration = initialConfiguration
             manager.setLoggingEnabled(initialConfiguration.enableLogging)
@@ -230,7 +240,7 @@ public struct AGCameraView: View {
             manager.setViewActive(scenePhase == .active)
             if initialConfiguration.handlePermissions {
                 guard await manager.permissionManager.requestCameraPermission() else {
-                    present(CameraError.permissionDenied)
+                    present(CameraError.permissionDenied, after: manager.lastErrorEvent?.id)
                     return
                 }
             }
@@ -241,6 +251,8 @@ public struct AGCameraView: View {
             }
         }
         .onDisappear {
+            if let integrationObserverID { manager.removeIntegrationObserver(integrationObserverID) }
+            integrationObserverID = nil
             focusRequestID = UUID()
             zoomTask?.cancel()
             focusTask?.cancel()
@@ -549,11 +561,12 @@ private extension AGCameraView {
         AGSZoomControlView(manager: manager) { newZoomLevel in
             zoomTask?.cancel()
             zoomTask = Task {
+                let errorCursor = manager.lastErrorEvent?.id
                 do {
                     try await manager.setZoom(factor: newZoomLevel)
                 } catch {
                     manager.log.error("Zoom error: \(error.localizedDescription)", category: "CameraView")
-                    present(error)
+                    present(error, after: errorCursor)
                 }
             }
         }
@@ -572,10 +585,11 @@ private extension AGCameraView {
             if isMoreControlsDetailPresented {
                 isMoreControlsPresented = false
             }
+            let errorCursor = manager.lastErrorEvent?.id
             do {
                 _ = try await manager.captureSelectedPhoto()
             } catch {
-                present(error)
+                present(error, after: errorCursor)
             }
         }
         .disabled(!manager.isPhotoCaptureReady)
@@ -583,6 +597,7 @@ private extension AGCameraView {
     
     private var captureVideoButton: some View {
         AGCaptureVideoButton(isRecording: manager.isRecording) {
+            let errorCursor = manager.lastErrorEvent?.id
             do {
                 if manager.isRecording {
                     _ = try await manager.stopVideoRecording()
@@ -590,7 +605,7 @@ private extension AGCameraView {
                     _ = try await manager.startVideoRecording()
                 }
             } catch {
-                present(error)
+                present(error, after: errorCursor)
             }
         }
         .disabled(manager.isPreparingVideoRecording)
@@ -598,10 +613,11 @@ private extension AGCameraView {
     
     private var switchCameraButton: some View {
         AGSwitchCameraButton {
+            let errorCursor = manager.lastErrorEvent?.id
             do {
                 try await manager.switchCamera()
             } catch {
-                present(error)
+                present(error, after: errorCursor)
             }
         }
         .disabled(!manager.isSessionRunning || manager.isPreparingVideoRecording)
@@ -683,6 +699,7 @@ private extension AGCameraView {
         isChangingLivePhotoMode = true
         Task {
             defer { isChangingLivePhotoMode = false }
+            let errorCursor = manager.lastErrorEvent?.id
             do {
                 try await manager.setLivePhotoMode(mode)
                 showStatus(
@@ -690,7 +707,7 @@ private extension AGCameraView {
                     highlighted: mode != .off
                 )
             } catch {
-                present(error)
+                present(error, after: errorCursor)
             }
         }
     }
@@ -707,13 +724,14 @@ private extension AGCameraView {
 
     private func setupCamera() async {
         guard !manager.isSessionConfigured else { return }
+        let errorCursor = manager.lastErrorEvent?.id
         do {
             try await manager.setupSession()
             guard !Task.isCancelled else { return }
             manager.log.info("Camera Info - Min Zoom: \(String(format: "%.1f", manager.minZoomFactor))×, Max Zoom: \(String(format: "%.1f", manager.maxZoomFactor))×, Current Zoom: \(String(format: "%.1f", manager.currentZoomFactor))×", category: "CameraView")
             manager.startSessionIfViewActive()
         } catch {
-            present(error)
+            present(error, after: errorCursor)
         }
     }
 
@@ -731,6 +749,7 @@ private extension AGCameraView {
         Task {
             await previousExposureTask?.value
             guard focusRequestID == requestID, !manager.isSwitchingCamera else { return }
+            let errorCursor = manager.lastErrorEvent?.id
             do {
                 switch behavior {
                 case .none:
@@ -746,7 +765,7 @@ private extension AGCameraView {
                 showFocusIndicator = true
                 scheduleFocusIndicatorDismissal()
             } catch {
-                present(error)
+                present(error, after: errorCursor)
             }
         }
     }
@@ -792,10 +811,11 @@ private extension AGCameraView {
         exposureTask = Task {
             while let bias = pendingExposureBias, !Task.isCancelled {
                 pendingExposureBias = nil
+                let errorCursor = manager.lastErrorEvent?.id
                 do {
                     try await manager.setExposureBias(bias)
                 } catch {
-                    present(error)
+                    present(error, after: errorCursor)
                     break
                 }
             }
@@ -835,8 +855,13 @@ private extension AGCameraView {
         return min(max(localY - offset, 18), visibleVideoRect.height - 18)
     }
 
-    private func present(_ error: Error) {
-        errorTitle = (error as? CameraError)?.title ?? "Camera Operation Failed"
+    private func present(_ error: Error, after previousEventID: UUID? = nil) {
+        manager.reportViewError(error, after: previousEventID)
+    }
+
+    private func showErrorAlert(_ error: CameraError) {
+        guard displayedConfiguration.errorPresentation == .alert else { return }
+        errorTitle = error.title
         errorMessage = error.localizedDescription
         showError = true
     }

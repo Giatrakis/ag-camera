@@ -12,6 +12,8 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
     private let audioQueue = DispatchQueue(label: "com.agcamera.audioCaptureQueue", qos: .userInitiated)
     private let log: AGCameraLog
     private let context = CIContext()
+    private let videoSettingsProvider: (() -> [String: Any]?)?
+    private let startupTimeout: TimeInterval
     private var writer: AVAssetWriter?
     private var videoInput: AVAssetWriterInput?
     private var audioInput: AVAssetWriterInput?
@@ -42,9 +44,17 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
     private var audioTailLastProgressAt = 0.0
     private var insertedSilenceFrames = 0
     private var startID: UUID?
+    private var includeAudio = true
+    private var audioMayFallback = false
+    private var limits = AGRecordingLimits()
+    private var limitSignalled = false
+    var onLimitReached: (@Sendable (UUID, AGRecordingStopReason) -> Void)?
+    private var appliedOutputSettings: AGRecordingOutputSettings?
 
-    init(log: AGCameraLog) {
+    init(log: AGCameraLog, startupTimeout: TimeInterval = 10, videoSettingsProvider: (() -> [String: Any]?)? = nil) {
         self.log = log
+        self.startupTimeout = startupTimeout
+        self.videoSettingsProvider = videoSettingsProvider
         super.init()
         videoOutput.alwaysDiscardsLateVideoFrames = true
         videoOutput.videoSettings = [
@@ -54,9 +64,9 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
         audioOutput.setSampleBufferDelegate(self, queue: audioQueue)
     }
 
-    func start(codec: AVVideoCodecType?, fallback: AGCameraFallback = .automatic) async throws -> URL {
+    func start(codec: AVVideoCodecType?, fallback: AGCameraFallback = .automatic, includeAudio: Bool = true, limits: AGRecordingLimits = .init(), recordingID: UUID = UUID(), audioMayFallback: Bool = false) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
-            queue.async {
+            queue.async { [self] in
                 guard self.startContinuation == nil, self.writer == nil, !self.isFinishing else {
                     continuation.resume(throwing: CameraError.operationFailed(operation: "Video Recording Start", reason: "The video writer is already starting, recording, or finishing. Wait for the current recording to finish."))
                     return
@@ -64,17 +74,58 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
                 self.outputURL = FileManager.default.temporaryDirectory
                     .appendingPathComponent(UUID().uuidString)
                     .appendingPathExtension("mov")
+                do { try limits.validate() } catch { continuation.resume(throwing: error); return }
+                self.includeAudio = includeAudio
+                self.audioMayFallback = audioMayFallback
+                self.limits = limits
+                self.limitSignalled = false
                 self.requestedCodec = codec
                 self.codecFallback = fallback
                 self.startContinuation = continuation
-                let startID = UUID()
+                let startID = recordingID
                 self.startID = startID
-                self.queue.asyncAfter(deadline: .now() + 10) {
+                self.queue.asyncAfter(deadline: .now() + self.startupTimeout) { [weak self] in
+                    guard let self else { return }
                     guard self.startID == startID, self.startContinuation != nil else { return }
                     self.failStart(CameraError.operationFailed(operation: "Video Recording Start", reason: "No usable video and audio samples arrived within 10 seconds. Check that the camera session is running and microphone access is enabled, then try again."))
                 }
             }
         }
+    }
+
+    func outputSettings() async -> AGRecordingOutputSettings? {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: self.appliedOutputSettings) }
+        }
+    }
+
+    func progress() async -> AGRecordingProgress {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                let duration = self.firstVideoTime.isValid && self.lastVideoTime.isValid ? (self.lastVideoTime - self.firstVideoTime).seconds : 0
+                let bytes = self.outputURL.map(AGCaptureResult.size(of:)) ?? 0
+                if let maximum = self.limits.maximumFileSize, bytes >= maximum, self.writer != nil, !self.isFinishing { self.signalLimit(.fileSizeLimit) }
+                continuation.resume(returning: AGRecordingProgress(duration: duration, bytes: bytes, limits: self.limits))
+            }
+        }
+    }
+
+    func cancel() async {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                self.startContinuation?.resume(throwing: CancellationError()); self.startContinuation = nil
+                self.stopContinuation?.resume(throwing: CancellationError()); self.stopContinuation = nil
+                self.writer?.cancelWriting()
+                self.discardOutput(); self.reset()
+                continuation.resume()
+            }
+        }
+    }
+
+    private func signalLimit(_ reason: AGRecordingStopReason) {
+        guard !limitSignalled, !isFinishing else { return }
+        limitSignalled = true
+        if let startID { onLimitReached?(startID, reason) }
     }
 
     func setVideoPaused(_ paused: Bool) async {
@@ -112,7 +163,7 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
                 self.isFinishing = true
                 self.stopContinuation = continuation
                 self.videoInput?.markAsFinished()
-                if self.lastVideoTime.isValid,
+                if self.includeAudio, self.lastVideoTime.isValid,
                    !self.pendingAudioSamples.isEmpty || !self.lastAudioTime.isValid || self.lastAudioTime < self.lastVideoTime {
                     self.isAwaitingAudioTail = true
                     self.audioTailStartedAt = ProcessInfo.processInfo.systemUptime
@@ -177,15 +228,16 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
 
     private func beginWriting() {
         guard let videoSample = firstVideoSample,
-              let audioSample = firstAudioSample,
               let videoFormat = CMSampleBufferGetFormatDescription(videoSample),
-              let audioFormat = CMSampleBufferGetFormatDescription(audioSample),
               let url = outputURL else { return }
+        let audioSample = includeAudio ? firstAudioSample : nil
+        let audioFormat = audioSample.flatMap { CMSampleBufferGetFormatDescription($0) }
+        guard !includeAudio || audioFormat != nil else { return }
 
         do {
             let dimensions = CMVideoFormatDescriptionGetDimensions(videoFormat)
             guard dimensions.width > 0, dimensions.height > 0,
-                  var videoSettings = videoOutput.recommendedVideoSettingsForAssetWriter(writingTo: .mov) else {
+                  var videoSettings = videoSettingsProvider?() ?? videoOutput.recommendedVideoSettingsForAssetWriter(writingTo: .mov) else {
                 throw CameraError.operationFailed(operation: "Video Recording Setup", reason: "The camera returned invalid video dimensions or no compatible recording settings. Choose another session preset and try again.")
             }
             videoSettings[AVVideoWidthKey] = Int(dimensions.width)
@@ -199,22 +251,22 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
                     return writer.canApply(outputSettings: candidate, forMediaType: .video)
                 }, log: log)
             videoSettings[AVVideoCodecKey] = codec.rawValue
-            guard writer.canApply(outputSettings: nil, forMediaType: .audio) else {
-                throw CameraError.operationFailed(operation: "Audio Encoding Setup", reason: "The captured audio format cannot be written to this movie. Reopen the camera and try again.")
-            }
-            let videoInput = AVAssetWriterInput(
-                mediaType: .video, outputSettings: videoSettings, sourceFormatHint: videoFormat
-            )
-            let audioInput = AVAssetWriterInput(
-                mediaType: .audio, outputSettings: nil, sourceFormatHint: audioFormat
-            )
+            let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings, sourceFormatHint: videoFormat)
             videoInput.expectsMediaDataInRealTime = true
-            audioInput.expectsMediaDataInRealTime = true
-            guard writer.canAdd(videoInput), writer.canAdd(audioInput) else {
-                throw CameraError.operationFailed(operation: "Video Writer Setup", reason: "The movie writer cannot add its video or audio input. Choose another codec or session preset.")
+            guard writer.canAdd(videoInput) else {
+                throw CameraError.operationFailed(operation: "Video Writer Setup", reason: "The writer cannot add the video input.")
             }
             writer.add(videoInput)
-            writer.add(audioInput)
+            var audioInput: AVAssetWriterInput?
+            if let audioFormat {
+                guard writer.canApply(outputSettings: nil, forMediaType: .audio) else {
+                    throw CameraError.operationFailed(operation: "Audio Encoding Setup", reason: "The captured audio format cannot be written to this movie.")
+                }
+                let input = AVAssetWriterInput(mediaType: .audio, outputSettings: nil, sourceFormatHint: audioFormat)
+                input.expectsMediaDataInRealTime = true
+                guard writer.canAdd(input) else { throw CameraError.operationFailed(operation: "Audio Encoding Setup", reason: "The writer cannot add the audio input.") }
+                writer.add(input); audioInput = input
+            }
             let adaptor = AVAssetWriterInputPixelBufferAdaptor(
                 assetWriterInput: videoInput,
                 sourcePixelBufferAttributes: [
@@ -227,7 +279,7 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
                 throw writer.error ?? CameraError.operationFailed(operation: "Video Writer Start", reason: "The movie writer could not start writing the recording file. Try recording again.")
             }
             let videoTime = CMSampleBufferGetPresentationTimeStamp(videoSample)
-            let audioTime = CMSampleBufferGetPresentationTimeStamp(audioSample)
+            let audioTime = audioSample.map { CMSampleBufferGetPresentationTimeStamp($0) } ?? videoTime
             guard videoTime.isValid, audioTime.isValid else {
                 throw CameraError.operationFailed(operation: "Video Recording Start", reason: "The camera or microphone returned an invalid sample timestamp. Reopen the camera and try again.")
             }
@@ -242,12 +294,23 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
             guard appendVideo(videoSample) else {
                 throw writer.error ?? CameraError.operationFailed(operation: "Video Frame Write", reason: "The first video frame could not be written to the movie file. Choose another codec or session preset.")
             }
-            appendAudio(audioSample)
+            if let audioSample { appendAudio(audioSample) }
+            if let id = startID {
+                appliedOutputSettings = AGRecordingOutputSettings(recordingID: id, width: videoWidth, height: videoHeight, codec: codec.rawValue, includesAudio: includeAudio)
+            }
+            if let maximumDuration = limits.maximumDuration {
+                let recordingID = startID
+                queue.asyncAfter(deadline: .now() + maximumDuration) { [weak self] in
+                    guard let self else { return }
+                    guard self.startID == recordingID, self.writer != nil, !self.isFinishing else { return }
+                    self.signalLimit(.durationLimit)
+                }
+            }
             firstVideoSample = nil
             firstAudioSample = nil
             startContinuation?.resume(returning: url)
             startContinuation = nil
-            startID = nil
+            // Keep the ID until reset so limit timers cannot affect a subsequent recording.
         } catch {
             failStart(error)
         }
@@ -267,6 +330,11 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
               let videoInput, videoInput.isReadyForMoreMediaData,
               let adaptor = pixelBufferAdaptor,
               time.isValid, !lastVideoTime.isValid || time > lastVideoTime else { return false }
+        if let maximum = limits.maximumDuration, firstVideoTime.isValid, (time - firstVideoTime).seconds >= maximum {
+            signalLimit(.durationLimit)
+            return false
+        }
+        if limitSignalled { return false }
         let didAppend = adaptor.append(buffer, withPresentationTime: time)
         if didAppend {
             if !firstVideoTime.isValid { firstVideoTime = time }
@@ -275,7 +343,7 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
         return didAppend
     }
 
-    private func processVideo(_ sample: CMSampleBuffer) {
+    func processVideo(_ sample: CMSampleBuffer) {
         guard let imageBuffer = CMSampleBufferGetImageBuffer(sample) else { return }
         let state = queue.sync { () -> (CVPixelBufferPool?, Int, Int, UUID?) in
             let pool = !isFinishing && !isVideoPaused && writer?.status == .writing
@@ -285,9 +353,19 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
         let (pool, width, height, pendingStartID) = state
         guard let pool else {
             guard let pendingStartID else { return }
-            queue.async {
+            queue.async { [self] in
                 guard self.startID == pendingStartID, self.startContinuation != nil else { return }
+                let firstVideo = self.firstVideoSample == nil
                 self.firstVideoSample = sample
+                if firstVideo && self.includeAudio && self.audioMayFallback {
+                    self.queue.asyncAfter(deadline: .now() + min(1, self.startupTimeout / 2)) { [weak self] in
+                        guard let self else { return }
+                        guard self.startID == pendingStartID, self.startContinuation != nil, self.firstAudioSample == nil else { return }
+                        self.includeAudio = false
+                        self.log.fallback(setting: "Recording Audio", requested: "Optional audio", applied: "Silent video", reason: "The microphone produced no initial audio samples.")
+                        self.beginWriting()
+                    }
+                }
                 self.beginWriting()
             }
             return
@@ -296,7 +374,10 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
         let time = CMSampleBufferGetPresentationTimeStamp(sample)
         if CVPixelBufferGetWidth(imageBuffer) == width,
            CVPixelBufferGetHeight(imageBuffer) == height {
-            queue.async { self.appendVideoBuffer(imageBuffer, at: time) }
+            queue.async {
+                guard self.startID == pendingStartID else { return }
+                self.appendVideoBuffer(imageBuffer, at: time)
+            }
             return
         }
 
@@ -312,13 +393,29 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
             y: (CGFloat(height) - scaled.extent.height) / 2 - scaled.extent.minY
         ))
         context.render(centered, to: outputBuffer)
-        queue.async { self.appendVideoBuffer(outputBuffer, at: time) }
+        queue.async {
+            guard self.startID == pendingStartID else { return }
+            self.appendVideoBuffer(outputBuffer, at: time)
+        }
+    }
+
+    func processAudio(_ sampleBuffer: CMSampleBuffer) {
+            queue.async {
+                guard self.includeAudio, !self.isFinishing || self.isAwaitingAudioTail else { return }
+                if self.startContinuation != nil {
+                    self.firstAudioSample = sampleBuffer
+                    self.beginWriting()
+                } else {
+                    self.appendAudio(sampleBuffer)
+                }
+            }
     }
 
     private func appendAudio(_ sample: CMSampleBuffer) {
         guard let writer, writer.status == .writing,
               audioInput != nil else { return }
         let time = CMSampleBufferGetPresentationTimeStamp(sample)
+        if limitSignalled, lastVideoTime.isValid, time > lastVideoTime { return }
         guard time.isValid,
               (!lastCapturedAudioTime.isValid || time > lastCapturedAudioTime) else {
             droppedAudioBuffers += 1
@@ -517,6 +614,11 @@ final class AGVideoRecordingWriter: NSObject, @unchecked Sendable {
         audioTailLastProgressAt = 0
         insertedSilenceFrames = 0
         startID = nil
+        limitSignalled = false
+        includeAudio = true
+        audioMayFallback = false
+        limits = .init()
+        appliedOutputSettings = nil
     }
 }
 
@@ -529,15 +631,7 @@ extension AGVideoRecordingWriter: AVCaptureVideoDataOutputSampleBufferDelegate, 
         if output === videoOutput {
             processVideo(sampleBuffer)
         } else if output === audioOutput {
-            queue.async {
-                guard !self.isFinishing || self.isAwaitingAudioTail else { return }
-                if self.startContinuation != nil {
-                    self.firstAudioSample = sampleBuffer
-                    self.beginWriting()
-                } else {
-                    self.appendAudio(sampleBuffer)
-                }
-            }
+            processAudio(sampleBuffer)
         }
     }
 }

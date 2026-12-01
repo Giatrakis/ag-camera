@@ -19,6 +19,30 @@ extension AGCameraView {
         return view
     }
 
+    public func errorPresentation(_ presentation: AGCameraErrorPresentation) -> Self {
+        overriding(\.errorPresentation, with: presentation)
+    }
+
+    public func recordingAudio(_ policy: AGRecordingAudioPolicy) -> Self {
+        overriding(\.recordingAudio, with: policy)
+    }
+
+    public func recordingLimits(_ limits: AGRecordingLimits) -> Self {
+        overriding(\.recordingLimits, with: limits)
+    }
+
+    public func onFallback(_ action: @escaping (AGCameraFallbackEvent) -> Void) -> Self {
+        var view = self; view.fallbackAction = action; return view
+    }
+
+    public func onCapture(_ action: @escaping (AGCaptureResult) -> Void) -> Self {
+        var view = self; view.captureResultAction = action; return view
+    }
+
+    public func onRecordingCompletion(_ action: @escaping (AGRecordingCompletion) -> Void) -> Self {
+        var view = self; view.recordingCompletionAction = action; return view
+    }
+
     public func onPhotoCapture(_ action: @escaping (UIImage) -> Void) -> Self {
         var view = self
         view.photoCaptureAction = action

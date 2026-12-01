@@ -14,7 +14,7 @@ public enum AGCameraFallback: Sendable, Equatable {
         for value in [requested] + (self == .automatic ? alternatives : []) where !checked.contains(value) {
             checked.append(value)
             if isSupported(value) {
-                if value != requested { log?.warning("\(name): using \(value) instead of \(requested)", category: "Fallback") }
+                if value != requested { log?.fallback(setting: name, requested: String(describing: requested), applied: String(describing: value), reason: "The requested value is unsupported.") }
                 return value
             }
         }
@@ -27,7 +27,7 @@ public enum AGCameraFallback: Sendable, Equatable {
                 throw CameraError.invalidSetting(name: name, value: String(requested), requirement: "Use a finite value from \(range.lowerBound) to \(range.upperBound).")
             }
             let value = min(max(requested.isFinite ? requested : defaultValue, range.lowerBound), range.upperBound)
-            log?.warning("\(name): using \(value) instead of \(requested)", category: "Fallback")
+            log?.fallback(setting: name, requested: String(describing: requested), applied: String(describing: value), reason: "The requested value is unsupported.")
             return value
         }
         return requested
@@ -36,7 +36,7 @@ public enum AGCameraFallback: Sendable, Equatable {
     func positive(_ value: Double, default defaultValue: Double, name: String, log: AGCameraLog? = nil) throws -> Double {
         if value.isFinite, value > 0 { return value }
         if self == .disabled { try CameraError.validatePositive(value, name: name) }
-        log?.warning("\(name): using \(defaultValue) instead of \(value)", category: "Fallback")
+        log?.fallback(setting: name, requested: String(value), applied: String(defaultValue), reason: "The requested value must be finite and positive.")
         return defaultValue
     }
 
@@ -57,7 +57,7 @@ public enum AGCameraFallback: Sendable, Equatable {
         let target = valid ? requested : 30
         let selected = ranges.map { min(max(target, $0.lowerBound), $0.upperBound) }
             .min { abs($0 - target) == abs($1 - target) ? $0 < $1 : abs($0 - target) < abs($1 - target) }!
-        log?.warning("Video Frame Rate: using \(selected) fps instead of \(requested)", category: "Fallback")
+        log?.fallback(setting: "Video Frame Rate", requested: String(requested), applied: String(selected), reason: "Selected the nearest supported frame rate.")
         return selected
     }
 

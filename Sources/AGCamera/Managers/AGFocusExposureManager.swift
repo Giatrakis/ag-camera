@@ -36,7 +36,7 @@ final class AGFocusExposureManager {
     func setFocus(at point: CGPoint, fallback: AGCameraFallback = .automatic) async throws {
         try await sessionManager.performDeviceOperation(operationName: "Focus Point Change") { [log] device, _ in
             guard device.isFocusPointOfInterestSupported else {
-                if fallback == .automatic { log.warning("Focus point unavailable; keeping current focus", category: "Fallback"); return }
+                if fallback == .automatic { log.fallback(setting: "Focus Point", requested: String(describing: point), applied: "Unchanged", reason: "The camera has no focus point control."); return }
                 throw CameraError.unsupportedSetting(name: "Focus Point", value: "Tap to focus")
             }
             let point = try fallback.point(point, name: "Focus Point")
@@ -61,7 +61,7 @@ final class AGFocusExposureManager {
     func setExposure(at point: CGPoint, fallback: AGCameraFallback = .automatic) async throws {
         try await sessionManager.performDeviceOperation(operationName: "Exposure Point Change") { [log] device, _ in
             guard device.isExposurePointOfInterestSupported else {
-                if fallback == .automatic { log.warning("Exposure point unavailable; keeping current exposure", category: "Fallback"); return }
+                if fallback == .automatic { log.fallback(setting: "Exposure Point", requested: String(describing: point), applied: "Unchanged", reason: "The camera has no exposure point control."); return }
                 throw CameraError.unsupportedSetting(name: "Exposure Point", value: "Tap to expose")
             }
             let point = try fallback.point(point, name: "Exposure Point")
@@ -91,7 +91,7 @@ final class AGFocusExposureManager {
     func setExposureBias(_ bias: Float, fallback: AGCameraFallback = .automatic) async throws -> Float {
         return try await sessionManager.performDeviceOperation(operationName: "Exposure Compensation") { [log] device, _ in
             guard device.exposureMode != .custom else {
-                if fallback == .automatic { log.warning("Exposure compensation unavailable in custom mode; keeping current bias", category: "Fallback"); return device.exposureTargetBias }
+                if fallback == .automatic { log.fallback(setting: "Exposure Bias", requested: String(bias), applied: String(device.exposureTargetBias), reason: "Custom exposure mode does not support exposure compensation."); return device.exposureTargetBias }
                 throw CameraError.operationFailed(operation: "Exposure Compensation", reason: "Exposure compensation cannot be changed while custom exposure is active. Select an automatic exposure mode first.")
             }
             let resolved = Float(try fallback.number(Double(bias), default: 0,
@@ -115,7 +115,7 @@ final class AGFocusExposureManager {
             let focus = canFocus ? try (focusFallback == .automatic ? AGFocusModeFallback.automatic : .disabled)
                 .resolve(.autoFocus, isSupported: device.isFocusModeSupported, log: log) : device.focusMode
             let exposure = canExpose ? try exposureFallback.exposureMode(.autoExpose, on: device, log: log) : device.exposureMode
-            if !canFocus || !canExpose { log.warning("Unavailable focus/exposure point controls skipped", category: "Fallback") }
+            if !canFocus || !canExpose { log.fallback(setting: "Focus/Exposure Points", requested: String(describing: point), applied: "Supported controls only", reason: "One or more point controls are unavailable.") }
             if resetExposureBias && exposure == .custom && exposureFallback == .disabled {
                 throw CameraError.unsupportedSetting(name: "Exposure Bias", value: "Reset in custom exposure mode")
             }
@@ -141,7 +141,7 @@ final class AGFocusExposureManager {
             if device.isFocusModeSupported(.locked) { focus = .locked }
             else if focusFallback == .automatic {
                 focus = nil
-                log.warning("Focus lock unavailable; leaving current focus unchanged", category: "Fallback")
+                log.fallback(setting: "Focus Lock", requested: "Locked", applied: device.focusMode.agDisplayName, reason: "Focus lock is unsupported.")
             } else { throw CameraError.unsupportedSetting(name: "Focus Lock", value: "Locked") }
             let exposure = try exposureFallback.resolve(AVCaptureDevice.ExposureMode.locked, alternatives: [device.exposureMode], name: "Exposure Lock", isSupported: device.isExposureModeSupported, log: log)
             try device.lockForConfiguration()
